@@ -1,30 +1,159 @@
 import streamlit as st
 import re
 import os
+import json
 import time
-import urllib.parse
 import random
-import pandas as pd
 from datetime import datetime, timedelta
 
+# ---------------------------------------------------------
+# 1. PAGE CONFIG & CUSTOM CSS (FULL GREEN BORDER + DARK UI)
+# ---------------------------------------------------------
 st.set_page_config(
-    page_title="TrendSutra AI - 1 AI • 1 India",
+    page_title="TrendSutra AI — 1 AI • 1 India",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-def get_gemini_client():
-    from google import genai
-    keys = []
-    if "GEMINI_API_KEYS" in st.secrets:
-        keys = [k.strip() for k in st.secrets["GEMINI_API_KEYS"].split(",") if k.strip()]
-    elif "GEMINI_API_KEY" in st.secrets:
-        keys = [st.secrets["GEMINI_API_KEY"].strip()]
-    if not keys:
-        return None
-    selected_key = random.choice(keys)
-    return genai.Client(api_key=selected_key)
+st.markdown("""
+<style>
+    /* Main Background */
+    .stApp {
+        background-color: #0b0f19;
+        color: #f1f5f9;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #111827;
+        border-right: 1px solid #1f2937;
+    }
+
+    /* Header Banner with Green Border */
+    .hero-banner {
+        background: linear-gradient(135deg, #06281e 0%, #0f172a 55%, #06281e 100%);
+        border: 2px solid #10b981;
+        box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
+        border-radius: 16px;
+        padding: 24px 20px;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+    .hero-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+        font-size: 1.02rem;
+        color: #cbd5e1;
+        margin-top: 6px;
+        margin-bottom: 12px;
+    }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid #10b981;
+        color: #34d399;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    /* Full Green Border Around Main Tabs Container */
+    div[data-testid="stTabs"] {
+        border: 2px solid #10b981 !important;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.22) !important;
+        border-radius: 16px !important;
+        padding: 18px 20px 24px 20px !important;
+        background-color: #0f172a !important;
+        margin-top: 10px !important;
+    }
+
+    /* Login Card */
+    .login-box {
+        background-color: #111827;
+        border: 2px solid #10b981;
+        box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+        border-radius: 16px;
+        padding: 26px;
+        max-width: 520px;
+        margin: 18px auto;
+    }
+
+    /* Primary Red/Coral Action Buttons */
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 0.55rem 1.2rem !important;
+        transition: all 0.2s ease !important;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Plan Card in Sidebar */
+    .plan-box {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+    }
+    .plan-box a {
+        color: #38bdf8;
+        text-decoration: underline;
+        font-weight: 600;
+    }
+    .status-pill {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 0.88rem;
+        color: #e2e8f0;
+        display: inline-block;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------------------------------------------------
+# 2. LANGUAGES (22 SCHEDULED INDIAN + BHOJPURI + AUTO)
+# ---------------------------------------------------------
+LANGUAGES = [
+    "Auto-Detect Video Language",
+    "Telugu (తెలుగు)",
+    "Hindi (हिन्दी)",
+    "Tamil (தமிழ்)",
+    "Kannada (ಕನ್ನಡ)",
+    "Malayalam (മലയാളം)",
+    "Marathi (मराठी)",
+    "Bengali (বাংলা)",
+    "Gujarati (ગુજરાતી)",
+    "Punjabi (ਪੰਜਾਬੀ)",
+    "Odia (ଓଡ଼ିଆ)",
+    "Urdu (اردو)",
+    "Assamese (অসমীয়া)",
+    "Bhojpuri (भोजपुरी)",
+    "Maithili (मैथिली)",
+    "Santali (ᱥᱟᱱᱛᱟᱲᱤ)",
+    "Kashmiri (कॉशुर / کٲشُر)",
+    "Nepali (नेपाली)",
+    "Konkani (कोंकणी)",
+    "Sindhi (سنڌي)",
+    "Dogri (डोगरी)",
+    "Manipuri (মৈতৈলোন্)",
+    "Bodo (बर')",
+    "Sanskrit (संस्कृतम्)",
+    "English"
+]
 
 FAST_MODELS = [
     "gemini-3.5-flash-lite",
@@ -32,152 +161,216 @@ FAST_MODELS = [
     "gemini-3-flash-preview"
 ]
 
-LANGUAGES = [
-    "Auto-Detect Video Language",
-    "Assamese", "Bengali", "Bhojpuri", "Bodo", "Dogri",
-    "English", "Gujarati", "Hindi", "Kannada", "Kashmiri",
-    "Konkani", "Maithili", "Malayalam", "Manipuri", "Marathi",
-    "Nepali", "Odia", "Punjabi", "Sanskrit", "Santali",
-    "Sindhi", "Tamil", "Telugu", "Urdu"
-]
+# ---------------------------------------------------------
+# 3. SECRETS & LAZY CLIENT HELPERS
+# ---------------------------------------------------------
+def get_secret(keys_list, default=""):
+    for k in keys_list:
+        try:
+            if k in st.secrets and st.secrets[k]:
+                return str(st.secrets[k]).strip()
+        except Exception:
+            pass
+        val = os.environ.get(k, "")
+        if val:
+            return val.strip()
+    return default
 
-@st.cache_resource
+def get_gemini_keys():
+    keys = []
+    for k_name in ["GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GOOGLE_API_KEY"]:
+        val = get_secret([k_name])
+        if val and val not in keys:
+            keys.append(val)
+    return keys
+
+@st.cache_resource(show_spinner=False)
+def get_genai_client(api_key):
+    from google import genai
+    return genai.Client(api_key=api_key)
+
+# ---------------------------------------------------------
+# 4. EMAIL OTP SENDER (ROBUST SECRET LOOKUP)
+# ---------------------------------------------------------
+def send_otp_email(receiver_email, otp_code):
+    import smtplib
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+
+    smtp_user = get_secret(["SMTP_EMAIL", "SENDER_EMAIL", "EMAIL_USER", "GMAIL_USER", "SMTP_USER"])
+    smtp_pass = get_secret(["SMTP_PASSWORD", "SENDER_PASSWORD", "EMAIL_PASSWORD", "GMAIL_APP_PASSWORD", "SMTP_PASS"])
+    smtp_server = get_secret(["SMTP_SERVER", "SMTP_HOST"], "smtp.gmail.com")
+    smtp_port = int(get_secret(["SMTP_PORT"], "587"))
+
+    if not smtp_user or not smtp_pass:
+        return False, "SMTP secrets (SMTP_EMAIL / SMTP_PASSWORD) not found in Streamlit Secrets."
+
+    try:
+        msg = MIMEMultipart()
+        msg["From"] = f"TrendSutra AI <{smtp_user}>"
+        msg["To"] = receiver_email
+        msg["Subject"] = f"{otp_code} is your TrendSutra AI Login OTP"
+
+        body = (
+            f"Welcome to TrendSutra AI (1 AI • 1 India)!\n\n"
+            f"Your 6-digit verification code is: {otp_code}\n\n"
+            f"This code is valid for 10 minutes. Do not share it with anyone.\n\n"
+            f"— Team TrendSutra AI"
+        )
+        msg.attach(MIMEText(body, "plain", "utf-8"))
+
+        server = smtplib.SMTP(smtp_server, smtp_port, timeout=15)
+        server.starttls()
+        server.login(smtp_user, smtp_pass)
+        server.sendmail(smtp_user, receiver_email, msg.as_string())
+        server.quit()
+        return True, "OTP Sent!"
+    except Exception as e:
+        return False, f"SMTP Error: {str(e)}"
+
+# ---------------------------------------------------------
+# 5. GOOGLE SHEETS USER & SUBSCRIPTION TRACKING (CACHED)
+# ---------------------------------------------------------
+@st.cache_resource(show_spinner=False)
 def get_gsheet_service():
     try:
         from google.oauth2.service_account import Credentials
         from googleapiclient.discovery import build
-        if "gcp_service_account" not in st.secrets or "SHEET_ID" not in st.secrets:
-            return None, None
-        creds_dict = dict(st.secrets["gcp_service_account"])
-        creds = Credentials.from_service_account_info(
-            creds_dict,
-            scopes=["https://www.googleapis.com/auth/spreadsheets"]
-        )
-        service = build("sheets", "v4", credentials=creds, cache_discovery=False)
-        return service, st.secrets["SHEET_ID"]
-    except Exception:
-        return None, None
 
-def get_user_access_status(email):
-    service, sheet_id = get_gsheet_service()
-    if not service or not sheet_id:
-        return True, 0, "Active (Local)"
+        if "gcp_service_account" in st.secrets:
+            creds_dict = dict(st.secrets["gcp_service_account"])
+        elif "GOOGLE_SERVICE_ACCOUNT_JSON" in st.secrets:
+            creds_dict = json.loads(st.secrets["GOOGLE_SERVICE_ACCOUNT_JSON"])
+        else:
+            return None
+
+        scopes = ["https://www.googleapis.com/auth/spreadsheets"]
+        creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+        return build("sheets", "v4", credentials=creds)
+    except Exception:
+        return None
+
+def get_user_usage_and_plan(email):
+    cache_key = f"usage_cache_{email}"
+    if cache_key in st.session_state:
+        return st.session_state[cache_key]
+
+    sheet_id = get_secret(["GOOGLE_SHEET_ID", "SHEET_ID", "SPREADSHEET_ID"])
+    service = get_gsheet_service()
+
+    if not sheet_id or not service:
+        res = {"used": st.session_state.get(f"local_used_{email}", 0), "is_pro": False, "plan": "Free"}
+        st.session_state[cache_key] = res
+        return res
+
     try:
-        res = service.spreadsheets().values().get(
-            spreadsheetId=sheet_id, range="Users!A:E"
-        ).execute()
-        rows = res.get("values", [])
-        now = datetime.now()
-        for row in rows[1:]:
-            if len(row) > 0 and row[0].strip().lower() == email.strip().lower():
-                plan = row[1] if len(row) > 1 else "Free"
-                expiry_str = row[2] if len(row) > 2 else ""
-                free_used = int(row[3]) if len(row) > 3 and str(row[3]).isdigit() else 0
-                if plan in ["1M", "12M"] and expiry_str:
-                    try:
-                        exp_dt = datetime.strptime(expiry_str.strip(), "%Y-%m-%d %H:%M:%S")
-                        if now < exp_dt:
-                            return True, free_used, f"Pro ({plan}) till {exp_dt.strftime('%d %b %Y')}"
-                    except Exception:
-                        pass
-                return free_used < 3, free_used, f"{max(0, 3 - free_used)}/3 Free Reports Left"
-        service.spreadsheets().values().append(
-            spreadsheetId=sheet_id,
-            range="Users!A:E",
-            valueInputOption="USER_ENTERED",
-            body={"values": [[email.strip().lower(), "Free", "", 0, now.strftime("%Y-%m-%d %H:%M:%S")]]}
-        ).execute()
-        return True, 0, "3/3 Free Reports Left"
-    except Exception:
-        return True, 0, "3/3 Free Reports Left"
+        sheet = service.spreadsheets()
+        result = sheet.values().get(spreadsheetId=sheet_id, range="A:E").execute()
+        rows = result.get("values", [])
 
-def increment_free_usage(email):
-    service, sheet_id = get_gsheet_service()
-    if not service or not sheet_id:
+        used_count = 0
+        is_pro = False
+        plan_name = "Free"
+
+        for row in rows:
+            if len(row) >= 1 and row[0].strip().lower() == email.strip().lower():
+                if len(row) >= 2 and row[1].isdigit():
+                    used_count = max(used_count, int(row[1]))
+                if len(row) >= 3 and row[2].strip().lower() in ["pro", "active", "paid", "12m", "1m"]:
+                    is_pro = True
+                    plan_name = row[2].strip()
+
+        res = {"used": used_count, "is_pro": is_pro, "plan": plan_name}
+        st.session_state[cache_key] = res
+        return res
+    except Exception:
+        res = {"used": st.session_state.get(f"local_used_{email}", 0), "is_pro": False, "plan": "Free"}
+        st.session_state[cache_key] = res
+        return res
+
+def increment_user_usage(email):
+    cache_key = f"usage_cache_{email}"
+    info = get_user_usage_and_plan(email)
+    new_used = info["used"] + 1
+    st.session_state[f"local_used_{email}"] = new_used
+    st.session_state[cache_key] = {"used": new_used, "is_pro": info["is_pro"], "plan": info["plan"]}
+
+    sheet_id = get_secret(["GOOGLE_SHEET_ID", "SHEET_ID", "SPREADSHEET_ID"])
+    service = get_gsheet_service()
+    if not sheet_id or not service:
         return
+
     try:
-        res = service.spreadsheets().values().get(
-            spreadsheetId=sheet_id, range="Users!A:E"
-        ).execute()
-        rows = res.get("values", [])
+        sheet = service.spreadsheets()
+        result = sheet.values().get(spreadsheetId=sheet_id, range="A:E").execute()
+        rows = result.get("values", [])
+        row_idx = None
         for idx, row in enumerate(rows):
-            if idx == 0:
-                continue
-            if len(row) > 0 and row[0].strip().lower() == email.strip().lower():
-                plan = row[1] if len(row) > 1 else "Free"
-                if plan in ["1M", "12M"]:
-                    return
-                used = int(row[3]) if len(row) > 3 and str(row[3]).isdigit() else 0
-                new_used = used + 1
-                service.spreadsheets().values().update(
-                    spreadsheetId=sheet_id,
-                    range=f"Users!D{idx+1}",
-                    valueInputOption="USER_ENTERED",
-                    body={"values": [[new_used]]}
-                ).execute()
-                st.session_state["free_used_cache"] = new_used
-                return
+            if len(row) >= 1 and row[0].strip().lower() == email.strip().lower():
+                row_idx = idx + 1
+                break
+
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if row_idx:
+            sheet.values().update(
+                spreadsheetId=sheet_id,
+                range=f"A{row_idx}:D{row_idx}",
+                valueInputOption="USER_ENTERED",
+                body={"values": [[email, str(new_used), info["plan"], now_str]]}
+            ).execute()
+        else:
+            sheet.values().append(
+                spreadsheetId=sheet_id,
+                range="A:D",
+                valueInputOption="USER_ENTERED",
+                body={"values": [[email, str(new_used), "Free", now_str]]}
+            ).execute()
     except Exception:
         pass
 
-def activate_pro_plan(email, plan_type, payment_id):
-    service, sheet_id = get_gsheet_service()
-    if not service or not sheet_id:
-        return False, "Database connection unavailable."
-    try:
-        days = 365 if plan_type == "12M" else 30
-        expiry = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
-        res = service.spreadsheets().values().get(
-            spreadsheetId=sheet_id, range="Users!A:E"
-        ).execute()
-        rows = res.get("values", [])
-        updated = False
-        for idx, row in enumerate(rows):
-            if idx == 0:
-                continue
-            if len(row) > 0 and row[0].strip().lower() == email.strip().lower():
-                service.spreadsheets().values().update(
-                    spreadsheetId=sheet_id,
-                    range=f"Users!B{idx+1}:E{idx+1}",
-                    valueInputOption="USER_ENTERED",
-                    body={"values": [[plan_type, expiry, row[3] if len(row) > 3 else 0, payment_id]]}
-                ).execute()
-                updated = True
-                break
-        if not updated:
-            service.spreadsheets().values().append(
-                spreadsheetId=sheet_id,
-                range="Users!A:E",
-                valueInputOption="USER_ENTERED",
-                body={"values": [[email.strip().lower(), plan_type, expiry, 0, payment_id]]}
-            ).execute()
-        st.session_state["plan_status_cache"] = f"Pro ({plan_type}) Active"
-        return True, f"Pro {plan_type} Plan Activated!"
-    except Exception as e:
-        return False, f"Error activating plan: {e}"
+def activate_pro_plan(email, payment_id, selected_plan):
+    sheet_id = get_secret(["GOOGLE_SHEET_ID", "SHEET_ID", "SPREADSHEET_ID"])
+    service = get_gsheet_service()
+    cache_key = f"usage_cache_{email}"
+    info = get_user_usage_and_plan(email)
 
-def send_otp_email(receiver_email, otp_code):
-    import smtplib
-    from email.mime.text import MIMEText
+    st.session_state[cache_key] = {"used": info["used"], "is_pro": True, "plan": selected_plan}
+
+    if not sheet_id or not service:
+        return True
+
     try:
-        sender = st.secrets["SMTP_EMAIL"]
-        password = st.secrets["SMTP_PASSWORD"]
-        body_text = (
-            f"Welcome to TrendSutra AI (1 AI • 1 India)!\n\n"
-            f"Your 6-digit Login Verification Code is: {otp_code}\n\n"
-            f"Valid for 10 minutes. Do not share this OTP with anyone."
-        )
-        msg = MIMEText(body_text)
-        msg["Subject"] = f"TrendSutra AI Login OTP: {otp_code}"
-        msg["From"] = sender
-        msg["To"] = receiver_email
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-            server.login(sender, password)
-            server.sendmail(sender, receiver_email, msg.as_string())
+        sheet = service.spreadsheets()
+        result = sheet.values().get(spreadsheetId=sheet_id, range="A:E").execute()
+        rows = result.get("values", [])
+        row_idx = None
+        for idx, row in enumerate(rows):
+            if len(row) >= 1 and row[0].strip().lower() == email.strip().lower():
+                row_idx = idx + 1
+                break
+
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if row_idx:
+            sheet.values().update(
+                spreadsheetId=sheet_id,
+                range=f"A{row_idx}:E{row_idx}",
+                valueInputOption="USER_ENTERED",
+                body={"values": [[email, str(info["used"]), f"Pro ({selected_plan})", now_str, payment_id]]}
+            ).execute()
+        else:
+            sheet.values().append(
+                spreadsheetId=sheet_id,
+                range="A:E",
+                valueInputOption="USER_ENTERED",
+                body={"values": [[email, "0", f"Pro ({selected_plan})", now_str, payment_id]]}
+            ).execute()
         return True
     except Exception:
-        return False
+        return True
 
+# ---------------------------------------------------------
+# 6. VIDEO DATA FETCHERS (YOUTUBE / INSTAGRAM / TIKTOK)
+# ---------------------------------------------------------
 def extract_youtube_id(url):
     patterns = [
         r"(?:v=|\/)([0-9A-Za-z_-]{11}).*",
@@ -191,259 +384,270 @@ def extract_youtube_id(url):
     return None
 
 def fetch_youtube_metadata(video_id):
+    yt_key = get_secret(["YOUTUBE_API_KEY", "YT_API_KEY"])
+    if not yt_key:
+        return {"title": f"YouTube Video ({video_id})", "description": "", "channel": "", "views": "N/A", "likes": "N/A", "comments": []}
+
     try:
         from googleapiclient.discovery import build
-        if "YOUTUBE_API_KEY" not in st.secrets:
-            return None
-        yt = build("youtube", "v3", developerKey=st.secrets["YOUTUBE_API_KEY"], cache_discovery=False)
+        yt = build("youtube", "v3", developerKey=yt_key)
         resp = yt.videos().list(part="snippet,statistics", id=video_id).execute()
         items = resp.get("items", [])
         if not items:
-            return None
-        snip = items[0]["snippet"]
+            return {"title": f"YouTube Video ({video_id})", "description": "", "channel": "", "views": "N/A", "likes": "N/A", "comments": []}
+
+        snippet = items[0]["snippet"]
         stats = items[0].get("statistics", {})
+
+        top_comments = []
+        try:
+            c_resp = yt.commentThreads().list(
+                part="snippet", videoId=video_id, maxResults=15, order="relevance"
+            ).execute()
+            for c_item in c_resp.get("items", []):
+                txt = c_item["snippet"]["topLevelComment"]["snippet"]["textDisplay"]
+                top_comments.append(txt[:180])
+        except Exception:
+            pass
+
         return {
-            "title": snip.get("title", ""),
-            "channel": snip.get("channelTitle", ""),
-            "description": snip.get("description", "")[:1200],
-            "tags": ", ".join(snip.get("tags", [])[:15]),
+            "title": snippet.get("title", ""),
+            "description": snippet.get("description", "")[:1000],
+            "channel": snippet.get("channelTitle", ""),
+            "tags": ", ".join(snippet.get("tags", [])[:15]),
             "views": stats.get("viewCount", "N/A"),
             "likes": stats.get("likeCount", "N/A"),
-            "comments": stats.get("commentCount", "N/A"),
-            "thumbnail": snip.get("thumbnails", {}).get("high", {}).get("url", f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg")
+            "comment_count": stats.get("commentCount", "N/A"),
+            "comments": top_comments
         }
     except Exception:
-        return None
+        return {"title": f"YouTube Video ({video_id})", "description": "", "channel": "", "views": "N/A", "likes": "N/A", "comments": []}
 
-def stream_gemini_response(contents, placeholder):
-    client = get_gemini_client()
-    if not client:
-        placeholder.error("Gemini API Key missing in Secrets.")
-        return ""
-    last_err = None
-    for model_name in FAST_MODELS:
-        try:
-            full_text = ""
-            response = client.models.generate_content_stream(
-                model=model_name,
-                contents=contents
-            )
-            for chunk in response:
-                if chunk.text:
-                    full_text += chunk.text
-                    placeholder.markdown(full_text + "▌")
-            placeholder.markdown(full_text)
-            return full_text
-        except Exception as e:
-            last_err = e
-            continue
-    placeholder.error(f"AI సర్వర్ రద్దీగా ఉంది. 5 సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. ({last_err})")
-    return ""
+def fetch_social_metadata(url, platform):
+    rapid_key = get_secret(["RAPIDAPI_KEY"])
+    if not rapid_key:
+        return {"url": url, "platform": platform, "note": "Analyze directly from URL structure and platform trends."}
 
-# --- CUSTOM CSS WITH FULL GREEN BORDER ---
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #0b0f19;
-        color: #f1f5f9;
-    }
-    section[data-testid="stSidebar"] {
-        background-color: #111827;
-        border-right: 1px solid #1f2937;
-    }
-    .hero-box {
-        background: linear-gradient(135deg, #064e3b 0%, #0f172a 55%, #1e1b4b 100%);
-        border: 2px solid #10b981;
-        box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
-        border-radius: 14px;
-        padding: 24px 20px;
-        text-align: center;
-        margin-bottom: 18px;
-    }
-    .hero-title {
-        font-size: 2.1rem;
-        font-weight: 800;
-        color: #ffffff;
-        margin: 0;
-        letter-spacing: 0.5px;
-    }
-    .hero-sub {
-        color: #cbd5e1;
-        font-size: 0.98rem;
-        margin-top: 6px;
-        margin-bottom: 10px;
-    }
-    .india-badge {
-        display: inline-block;
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid #10b981;
-        color: #6ee7b7;
-        padding: 4px 14px;
-        border-radius: 999px;
-        font-size: 0.82rem;
-        font-weight: 600;
-    }
-    div[data-testid="stTabs"] {
-        border: 2px solid #10b981;
-        box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
-        border-radius: 14px;
-        padding: 18px 20px;
-        background-color: #0f172a;
-        margin-top: 10px;
-    }
-    div.stButton > button {
-        background: linear-gradient(90deg, #e11d48, #be123c);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: 600;
-        padding: 0.5rem 1.2rem;
-        transition: all 0.2s ease;
-    }
-    div.stButton > button:hover {
-        background: linear-gradient(90deg, #f43f5e, #e11d48);
-        box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4);
-    }
-    .plan-card {
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 10px;
-        padding: 12px;
-        margin-bottom: 10px;
-        font-size: 0.88rem;
-    }
-</style>
-""", unsafe_allow_html=True)
+    try:
+        import urllib.request
+        import urllib.parse
+        if platform == "Instagram":
+            host = get_secret(["IG_RAPIDAPI_HOST"], "instagram-scraper-api2.p.rapidapi.com")
+            endpoint = f"https://{host}/v1/post_info?code_or_id_or_url={urllib.parse.quote(url)}"
+        else:
+            host = get_secret(["TIKTOK_RAPIDAPI_HOST"], "tiktok-scraper7.p.rapidapi.com")
+            endpoint = f"https://{host}/?url={urllib.parse.quote(url)}"
 
-# --- SESSION STATE INITIALIZATION ---
-if "logged_in" not in st.session_state:
-    st.session_state["logged_in"] = False
+        req = urllib.request.Request(endpoint, headers={
+            "x-rapidapi-key": rapid_key,
+            "x-rapidapi-host": host
+        })
+        with urllib.request.urlopen(req, timeout=10) as response:
+            raw = response.read().decode("utf-8")[:2500]
+            return {"url": url, "platform": platform, "raw_data": raw}
+    except Exception:
+        return {"url": url, "platform": platform, "note": "Public link provided for AI growth breakdown."}
+
+# ---------------------------------------------------------
+# 7. GEMINI AI GENERATOR WITH AUTO-KEY & MODEL ROTATION
+# ---------------------------------------------------------
+def run_gemini_generation(prompt_text, image_obj=None):
+    keys = get_gemini_keys()
+    if not keys:
+        return None, "Gemini API Key missing in Secrets."
+
+    last_err = ""
+    for api_key in keys:
+        client = get_genai_client(api_key)
+        for model_name in FAST_MODELS:
+            try:
+                contents = [prompt_text, image_obj] if image_obj is not None else prompt_text
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=contents
+                )
+                if response and response.text:
+                    return response.text, None
+            except Exception as e:
+                last_err = str(e)
+                continue
+
+    return None, f"AI సర్వర్ రద్దీగా ఉంది. 5 సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. ({last_err})"
+
+# ---------------------------------------------------------
+# 8. SESSION STATE INITIALIZATION
+# ---------------------------------------------------------
 if "user_email" not in st.session_state:
     st.session_state["user_email"] = ""
 if "otp_sent" not in st.session_state:
     st.session_state["otp_sent"] = False
 if "generated_otp" not in st.session_state:
     st.session_state["generated_otp"] = ""
-if "last_report" not in st.session_state:
-    st.session_state["last_report"] = ""
-if "last_detected_lang" not in st.session_state:
-    st.session_state["last_detected_lang"] = ""
+if "pending_email" not in st.session_state:
+    st.session_state["pending_email"] = ""
 
-# --- SIDEBAR ---
+# Single active report states (prevents duplicate rendering)
+if "yt_report" not in st.session_state:
+    st.session_state["yt_report"] = ""
+if "ig_report" not in st.session_state:
+    st.session_state["ig_report"] = ""
+if "tt_report" not in st.session_state:
+    st.session_state["tt_report"] = ""
+if "script_report" not in st.session_state:
+    st.session_state["script_report"] = ""
+if "thumb_report" not in st.session_state:
+    st.session_state["thumb_report"] = ""
+
+# ---------------------------------------------------------
+# 9. SIDEBAR (SETTINGS + 12 MONTHS FIRST PRO PLANS)
+# ---------------------------------------------------------
 with st.sidebar:
     st.markdown("### ⚙️ Settings")
-    selected_lang = st.selectbox("🔍 Search Language (A-Z):", LANGUAGES, index=0)
-    audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True, index=0)
+    selected_lang = st.selectbox(
+        "🔍 Search Language (A–Z):",
+        LANGUAGES,
+        index=0
+    )
+
+    audience_focus = st.radio(
+        "Audience:",
+        ["Regional", "Global", "Both"],
+        index=0,
+        horizontal=True
+    )
 
     st.markdown("---")
     st.markdown("### 💎 Pro Plans")
 
-    if st.session_state["logged_in"]:
-        if "plan_status_cache" not in st.session_state:
-            allowed, used, status_label = get_user_access_status(st.session_state["user_email"])
-            st.session_state["plan_status_cache"] = status_label
-            st.session_state["free_used_cache"] = used
-        st.info(f"🎁 {st.session_state['plan_status_cache']}")
+    user_email = st.session_state["user_email"]
+    if user_email:
+        u_info = get_user_usage_and_plan(user_email)
+        remaining = max(0, 3 - u_info["used"])
+        if u_info["is_pro"]:
+            st.success(f"👑 Active Plan: {u_info['plan']} (Unlimited)")
+        else:
+            st.info(f"🎁 {remaining}/3 Free Reports Left")
     else:
         st.info("🎁 3 Free Reports on Login")
 
-    rzp_12m = st.secrets.get("RAZORPAY_12M_LINK", "https://rzp.io/rzp/trendsutra12m")
-    rzp_1m = st.secrets.get("RAZORPAY_1M_LINK", "https://rzp.io/rzp/trendsutra1m")
-
-    st.markdown(f"""
-    <div class="plan-card">
-        • <b>12 Months (Best Value): ₹1,000</b> 👉 <a href="{rzp_12m}" target="_blank" style="color:#38bdf8;">Pay ₹1,000</a><br>
-        • <b>1 Month: ₹100</b> 👉 <a href="{rzp_1m}" target="_blank" style="color:#38bdf8;">Pay ₹100</a>
+    # 12 Months First, 1 Month Second
+    st.markdown("""
+    <div class="plan-box">
+        • <b>12 Months (Best Value): ₹1,000</b> 👉 <a href="https://razorpay.me/@trendsutra" target="_blank">Pay ₹1,000</a><br><br>
+        • <b>1 Month: ₹100</b> 👉 <a href="https://razorpay.me/@trendsutra" target="_blank">Pay ₹100</a>
     </div>
     """, unsafe_allow_html=True)
 
-    plan_choice = st.radio("Select Paid Plan:", ["12M (₹1,000)", "1M (₹100)"], horizontal=True, index=0)
-    payment_id = st.text_input("Paste Payment ID (pay_...)", placeholder="pay_xxxxxxxxxxxxxx")
-    if st.button("Activate Pro Plan ✅", use_container_width=True):
-        if not st.session_state["logged_in"]:
-            st.warning("Please login first.")
-        elif not payment_id.strip().startswith("pay_"):
-            st.error("Valid Razorpay Payment ID (starts with pay_) ఇవ్వండి.")
-        else:
-            p_code = "12M" if "12M" in plan_choice else "1M"
-            ok, msg = activate_pro_plan(st.session_state["user_email"], p_code, payment_id.strip())
-            if ok:
-                st.success(msg)
-            else:
-                st.error(msg)
+    plan_choice = st.radio(
+        "Select Paid Plan:",
+        ["12M (₹1,000)", "1M (₹100)"],
+        index=0,
+        horizontal=True
+    )
 
-# --- HERO HEADER ---
+    pay_id = st.text_input("Paste Payment ID (pay_...)", placeholder="pay_xxxxxxxxxxxxxx")
+    if st.button("Activate Pro Plan ✅", use_container_width=True):
+        if not user_email:
+            st.warning("Please login first to activate Pro.")
+        elif not pay_id.strip().startswith("pay_"):
+            st.error("Enter a valid Razorpay Payment ID starting with pay_")
+        else:
+            activate_pro_plan(user_email, pay_id.strip(), plan_choice)
+            st.success("🎉 Pro Plan Activated! Enjoy Unlimited Reports.")
+            st.rerun()
+
+# ---------------------------------------------------------
+# 10. HERO BANNER (GREEN BORDER)
+# ---------------------------------------------------------
 st.markdown("""
-<div class="hero-box">
-    <div class="hero-title">📈 TrendSutra AI</div>
-    <div class="hero-sub">A to Z Growth Analyzer, Viral Script & Thumbnail AI for Creators</div>
-    <div class="india-badge">🇮🇳 1 AI • 1 India — Supports All 22 Indian Official Languages + Bhojpuri</div>
+<div class="hero-banner">
+    <h1 class="hero-title">📈 TrendSutra AI</h1>
+    <div class="hero-subtitle">A to Z Growth Analyzer, Viral Script & Thumbnail AI for Creators</div>
+    <div class="hero-badge">🇮🇳 1 AI • 1 India — Supports All 22 Indian Official Languages + Bhojpuri</div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- LOGIN GATE ---
-if not st.session_state["logged_in"]:
-    col_l1, col_l2, col_l3 = st.columns([1, 2, 1])
-    with col_l2:
-        st.markdown("#### 🔐 Creator Login (Email OTP)")
-        email_input = st.text_input("Enter your Gmail / Email:", placeholder="creator@gmail.com")
-        if st.button("Send 6-Digit OTP 📩", use_container_width=True):
-            if "@" in email_input and "." in email_input:
-                otp = str(random.randint(100000, 999999))
-                if send_otp_email(email_input.strip(), otp):
-                    st.session_state["generated_otp"] = otp
-                    st.session_state["user_email"] = email_input.strip()
-                    st.session_state["otp_sent"] = True
-                    st.success("OTP sent to your email! Check Inbox / Spam.")
-                else:
-                    st.error("Failed to send OTP. Check SMTP secrets.")
-            else:
-                st.warning("Please enter a valid email address.")
+# ---------------------------------------------------------
+# 11. CREATOR LOGIN (EMAIL OTP) OR LOGGED-IN BAR
+# ---------------------------------------------------------
+if not st.session_state["user_email"]:
+    st.markdown('<div class="login-box">', unsafe_allow_html=True)
+    st.markdown("### 🔐 Creator Login (Email OTP)")
+    email_input = st.text_input("Enter your Gmail / Email:", placeholder="yourname@gmail.com")
 
-        if st.session_state["otp_sent"]:
-            otp_entered = st.text_input("Enter 6-Digit OTP:", max_chars=6)
-            if st.button("Verify & Login 🚀", use_container_width=True):
-                if otp_entered.strip() == st.session_state["generated_otp"]:
-                    st.session_state["logged_in"] = True
-                    st.rerun()
-                else:
-                    st.error("Invalid OTP. Please try again.")
+    if st.button("Send 6-Digit OTP 📩", type="primary", use_container_width=True):
+        if "@" not in email_input or "." not in email_input:
+            st.error("Please enter a valid email address.")
+        else:
+            otp = str(random.randint(100000, 999999))
+            ok, msg = send_otp_email(email_input.strip(), otp)
+            if ok:
+                st.session_state["otp_sent"] = True
+                st.session_state["generated_otp"] = otp
+                st.session_state["pending_email"] = email_input.strip()
+                st.success(f"6-Digit OTP sent to {email_input.strip()}! Check Inbox/Spam.")
+            else:
+                st.error(f"Failed to send OTP: {msg}")
+
+    if st.session_state["otp_sent"]:
+        otp_entered = st.text_input("Enter 6-Digit OTP:", max_chars=6, placeholder="123456")
+        if st.button("Verify & Login 🚀", type="primary", use_container_width=True):
+            if otp_entered.strip() == st.session_state["generated_otp"]:
+                st.session_state["user_email"] = st.session_state["pending_email"]
+                st.session_state["otp_sent"] = False
+                st.session_state["generated_otp"] = ""
+                st.rerun()
+            else:
+                st.error("Invalid OTP. Please check and try again.")
+    st.markdown('</div>', unsafe_allow_html=True)
     st.stop()
 
-# --- LOGGED IN BAR ---
-top_c1, top_c2 = st.columns([4, 1])
-with top_c1:
-    st.markdown(f"👤 Logged in as **{st.session_state['user_email']}** | 🎁 **{st.session_state.get('plan_status_cache', '3/3 Free Reports Left')}**")
-with top_c2:
+# Logged-in Top Bar
+u_info = get_user_usage_and_plan(st.session_state["user_email"])
+remaining_reports = "Unlimited (Pro)" if u_info["is_pro"] else f"{max(0, 3 - u_info['used'])}/3 Free Reports Left"
+
+col_info, col_logout = st.columns([5, 1])
+with col_info:
+    st.markdown(
+        f'<div class="status-pill">👤 Logged in as <b>{st.session_state["user_email"]}</b> &nbsp;|&nbsp; 🎯 <b>{remaining_reports}</b></div>',
+        unsafe_allow_html=True
+    )
+with col_logout:
     if st.button("Logout", use_container_width=True):
-        for k in ["logged_in", "user_email", "otp_sent", "generated_otp", "plan_status_cache", "free_used_cache", "last_report", "last_detected_lang"]:
-            if k in st.session_state:
-                del st.session_state[k]
+        st.session_state["user_email"] = ""
+        st.session_state["yt_report"] = ""
+        st.session_state["ig_report"] = ""
+        st.session_state["tt_report"] = ""
+        st.session_state["script_report"] = ""
+        st.session_state["thumb_report"] = ""
         st.rerun()
 
-def check_quota_before_run():
-    allowed, used, status_label = get_user_access_status(st.session_state["user_email"])
-    st.session_state["plan_status_cache"] = status_label
-    if not allowed:
-        st.error("⚠️ మీ 3 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి. అన్‌లిమిటెడ్ రిపోర్ట్‌ల కోసం ఎడమవైపు Pro Plan యాక్టివేట్ చేసుకోండి.")
-        return False
-    return True
+# Helper to check quota
+def can_generate_report():
+    info = get_user_usage_and_plan(st.session_state["user_email"])
+    if info["is_pro"] or info["used"] < 3:
+        return True
+    st.error("⚠️ మీ 3 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి. అన్‌లిమిటెడ్ యాక్సెస్ కోసం ఎడమవైపు Pro Plan యాక్టివేట్ చేసుకోండి.")
+    return False
 
-def get_strict_language_instruction(lang_choice):
+# Helper for strict language instruction
+def build_language_directive(lang_choice):
     if lang_choice == "Auto-Detect Video Language":
         return (
-            "CRITICAL LANGUAGE RULE: Detect the exact primary spoken/written language of the input video/topic. "
-            "Write 100% of the ENTIRE report—including ALL section headings, bullet points, explanations, and tips—STRICTLY in that detected language and its native script! "
-            "Do NOT mix English headings or English sentences unless technical terms are unavoidable."
+            "CRITICAL LANGUAGE RULE: First detect the primary spoken/written language of the video/input. "
+            "Write the ENTIRE report—INCLUDING ALL SECTION HEADINGS, BULLET LABELS, AND EXPLANATIONS—100% in that detected language and its native script. "
+            "Do NOT output English headings if the video is in Telugu, Hindi, Urdu, Tamil, etc."
         )
     else:
         return (
-            f"CRITICAL LANGUAGE RULE: Write 100% of the ENTIRE response—including ALL section headings, subheadings, bullet points, explanations, and recommendations—STRICTLY in {lang_choice} (using native {lang_choice} script). "
-            f"Even if the video title or input is in another language, translate and write EVERY SINGLE WORD of your output in {lang_choice} ONLY. Do NOT write English headings or English paragraphs."
+            f"CRITICAL LANGUAGE RULE: Write the ENTIRE report—INCLUDING ALL SECTION HEADINGS, NUMBERED TITLES, BULLET LABELS, AND EXPLANATIONS—100% in {lang_choice}. "
+            f"Translate every single heading into {lang_choice}. Do NOT mix English headings or English paragraphs."
         )
 
-# --- MAIN 5 TABS ---
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+# ---------------------------------------------------------
+# 12. MAIN 5-TAB WORKSPACE (SURROUNDED BY GREEN BORDER)
+# ---------------------------------------------------------
+tab_yt, tab_ig, tab_tt, tab_script, tab_thumb = st.tabs([
     "📺 YouTube Analyzer",
     "📸 Instagram Reels",
     "🎵 TikTok Analyzer",
@@ -452,203 +656,278 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 ])
 
 # === TAB 1: YOUTUBE ANALYZER ===
-with tab1:
-    yt_url = st.text_input("Paste YouTube Video or Shorts URL:", placeholder="https://youtu.be/...", label_visibility="collapsed")
-    if st.button("Generate Growth Report 🔍", key="yt_btn"):
+with tab_yt:
+    c1, c2 = st.columns([3, 1])
+    with c1:
+        yt_url = st.text_input("YouTube URL", placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=...", label_visibility="collapsed")
+    with c2:
+        yt_btn = st.button("Generate Growth Report 🔍", key="yt_go", type="primary", use_container_width=True)
+
+    if yt_btn:
         if not yt_url.strip():
             st.warning("Please paste a valid YouTube link.")
-        elif check_quota_before_run():
+        elif can_generate_report():
             vid_id = extract_youtube_id(yt_url.strip())
-            meta = fetch_youtube_metadata(vid_id) if vid_id else None
-            lang_rule = get_strict_language_instruction(selected_lang)
-
-            context_block = f"Video URL: {yt_url.strip()}\n"
-            if meta:
-                context_block += (
-                    f"Title: {meta['title']}\nChannel: {meta['channel']}\n"
-                    f"Views: {meta['views']} | Likes: {meta['likes']} | Comments: {meta['comments']}\n"
-                    f"Tags: {meta['tags']}\nDescription: {meta['description']}\n"
-                )
-
-            prompt = f"""
-You are TrendSutra AI, an expert YouTube Growth Strategist for Indian & Global creators.
-Target Audience Scope: {audience_scope}
-Selected Language Preference: {selected_lang}
-
+            if not vid_id:
+                st.error("Invalid YouTube URL.")
+            else:
+                with st.spinner("Analyzing YouTube video & generating A-to-Z growth report..."):
+                    meta = fetch_youtube_metadata(vid_id)
+                    lang_rule = build_language_directive(selected_lang)
+                    prompt = f"""
+You are TrendSutra AI, an expert YouTube growth strategist for {audience_focus} creators.
 {lang_rule}
 
-Analyze this YouTube video and provide a crisp, high-impact A-to-Z Growth Report:
-{context_block}
+Analyze this YouTube video:
+- URL: {yt_url}
+- Title: {meta.get('title')}
+- Channel: {meta.get('channel')}
+- Views: {meta.get('views')} | Likes: {meta.get('likes')} | Comments: {meta.get('comment_count')}
+- Tags: {meta.get('tags', '')}
+- Description: {meta.get('description')}
+- Top Audience Comments: {meta.get('comments')}
 
-Structure the report with these 5 numbered sections (translate the section headings too into the target language!):
+Provide a comprehensive, structured A-to-Z Growth Report covering these 7 sections (translate ALL 7 section titles into the target language):
 1. Video Story Recap & Creator Appreciation
-2. Viral Hook & Retention Breakdown (First 3-10 seconds analysis)
-3. Audience Psychology & Why It Works ({audience_scope} perspective)
-4. SEO, Title & Hashtag Upgrades (3 better title ideas + high-reach tags)
-5. Actionable Next Video Blueprint (What the creator should make next to multiply views)
+2. Hook & First 15 Seconds Retention Breakdown
+3. Why This Video Worked (Audience Psychology & Algorithm Triggers)
+4. Title, Description & SEO Keyword Optimization (with 3 high-CTR title ideas)
+5. Audience Comment Sentiment & Content Gaps
+6. Next 3 Viral Video Ideas Based on This Topic
+7. Actionable Improvement Checklist (Where viewers might drop off & how to fix it)
 """
-            report_box = st.empty()
-            result = stream_gemini_response(prompt, report_box)
-            if result:
-                st.session_state["last_report"] = result
-                increment_free_usage(st.session_state["user_email"])
-                st.success("✅ Report Ready!")
+                    report_text, err = run_gemini_generation(prompt)
+                    if err:
+                        st.error(err)
+                    else:
+                        increment_user_usage(st.session_state["user_email"])
+                        st.session_state["yt_report"] = report_text
 
-# === TAB 2: INSTAGRAM REELS ===
-with tab2:
-    ig_url = st.text_input("Paste Instagram Reel URL or Topic:", placeholder="https://www.instagram.com/reel/...", key="ig_in")
-    if st.button("Analyze Instagram Reel 🔍", key="ig_btn"):
+    if st.session_state["yt_report"]:
+        st.markdown(st.session_state["yt_report"])
+        st.success("✅ Report Ready!")
+        st.download_button(
+            label="📥 Download Complete Report (.txt)",
+            data=st.session_state["yt_report"].encode("utf-8"),
+            file_name="TrendSutra_YouTube_Report.txt",
+            mime="text/plain",
+            key="dl_yt"
+        )
+
+# === TAB 2: INSTAGRAM REELS ANALYZER ===
+with tab_ig:
+    c1, c2 = st.columns([3, 1])
+    with c1:
+        ig_url = st.text_input("Instagram Reel URL", placeholder="https://www.instagram.com/reel/...", label_visibility="collapsed")
+    with c2:
+        ig_btn = st.button("Generate Growth Report 🔍", key="ig_go", type="primary", use_container_width=True)
+
+    if ig_btn:
         if not ig_url.strip():
-            st.warning("Please paste an Instagram Reel link or describe the Reel.")
-        elif check_quota_before_run():
-            lang_rule = get_strict_language_instruction(selected_lang)
-            prompt = f"""
-You are TrendSutra AI, an expert Instagram Reels Growth Strategist.
-Audience: {audience_scope} | Language: {selected_lang}
-
+            st.warning("Please paste an Instagram Reels link.")
+        elif can_generate_report():
+            with st.spinner("Analyzing Instagram Reel..."):
+                meta = fetch_social_metadata(ig_url.strip(), "Instagram")
+                lang_rule = build_language_directive(selected_lang)
+                prompt = f"""
+You are TrendSutra AI, an Instagram Reels viral strategist for {audience_focus} audiences.
 {lang_rule}
 
-Analyze this Instagram Reel link/concept: {ig_url.strip()}
-Provide a crisp 5-part report (with ALL headings and content strictly in the target language):
-1. Reel Concept & Virality Score (0-100)
+Analyze this Instagram Reel link and metadata:
+{json.dumps(meta, ensure_ascii=False)}
+
+Provide a complete A-to-Z Reels Growth Report with these 6 sections (translate ALL section headings into the target language):
+1. Reel Concept & Virality Score (0–100)
 2. First 3-Second Visual & Audio Hook Analysis
-3. Shareability & Save Triggers (Why users send this to friends)
-4. Caption & Trending Hashtag Strategy
-5. Step-by-Step Remake Formula for Higher Reach
+3. Pacing, Loopability & Shareability Triggers
+4. High-Reach Caption & Trending Hashtag Strategy
+5. 3 Ready-to-Shoot Remix / Follow-up Reel Ideas
+6. Mistakes to Avoid & Retention Fixes
 """
-            report_box = st.empty()
-            result = stream_gemini_response(prompt, report_box)
-            if result:
-                st.session_state["last_report"] = result
-                increment_free_usage(st.session_state["user_email"])
-                st.success("✅ Report Ready!")
+                report_text, err = run_gemini_generation(prompt)
+                if err:
+                    st.error(err)
+                else:
+                    increment_user_usage(st.session_state["user_email"])
+                    st.session_state["ig_report"] = report_text
+
+    if st.session_state["ig_report"]:
+        st.markdown(st.session_state["ig_report"])
+        st.success("✅ Report Ready!")
+        st.download_button(
+            label="📥 Download Complete Report (.txt)",
+            data=st.session_state["ig_report"].encode("utf-8"),
+            file_name="TrendSutra_Instagram_Report.txt",
+            mime="text/plain",
+            key="dl_ig"
+        )
 
 # === TAB 3: TIKTOK ANALYZER ===
-with tab3:
-    tt_url = st.text_input("Paste TikTok Video URL or Concept:", placeholder="https://www.tiktok.com/@user/video/...", key="tt_in")
-    if st.button("Analyze TikTok Video 🔍", key="tt_btn"):
-        if not tt_url.strip():
-            st.warning("Please paste a TikTok video link or topic.")
-        elif check_quota_before_run():
-            lang_rule = get_strict_language_instruction(selected_lang)
-            prompt = f"""
-You are TrendSutra AI, an expert Short-Form Video & TikTok Strategist.
-Audience: {audience_scope} | Language: {selected_lang}
+with tab_tt:
+    c1, c2 = st.columns([3, 1])
+    with c1:
+        tt_url = st.text_input("TikTok Video URL", placeholder="https://www.tiktok.com/@user/video/...", label_visibility="collapsed")
+    with c2:
+        tt_btn = st.button("Generate Growth Report 🔍", key="tt_go", type="primary", use_container_width=True)
 
+    if tt_btn:
+        if not tt_url.strip():
+            st.warning("Please paste a TikTok video link.")
+        elif can_generate_report():
+            with st.spinner("Analyzing TikTok video..."):
+                meta = fetch_social_metadata(tt_url.strip(), "TikTok")
+                lang_rule = build_language_directive(selected_lang)
+                prompt = f"""
+You are TrendSutra AI, a short-form viral content strategist for {audience_focus} creators.
 {lang_rule}
 
-Analyze this TikTok video link/concept: {tt_url.strip()}
-Provide a crisp 5-part report (with ALL headings and content strictly in the target language):
-1. Content Summary & Pacing Score
-2. Scroll-Stopping Hook & Loop Technique
-3. Sound, Text-Overlay & Editing Secrets
-4. Comment-Bait & Engagement Triggers
-5. Indian Regional Adaptation Idea (How to recreate this for YouTube Shorts / Reels)
+Analyze this TikTok video link and data:
+{json.dumps(meta, ensure_ascii=False)}
+
+Provide a complete A-to-Z Growth Report with these 6 sections (translate ALL section headings into the target language):
+1. Video Summary & Viral Potential Score (0–100)
+2. 0–3 Second Scroll-Stopping Hook Breakdown
+3. Storytelling Arc, Sound & Editing Rhythm
+4. For-You-Page (FYP) SEO Keywords & Hashtags
+5. How to Adapt This Trend for Indian/Regional Audiences
+6. 3 Follow-up Short Video Scripts/Ideas
 """
-            report_box = st.empty()
-            result = stream_gemini_response(prompt, report_box)
-            if result:
-                st.session_state["last_report"] = result
-                increment_free_usage(st.session_state["user_email"])
-                st.success("✅ Report Ready!")
+                report_text, err = run_gemini_generation(prompt)
+                if err:
+                    st.error(err)
+                else:
+                    increment_user_usage(st.session_state["user_email"])
+                    st.session_state["tt_report"] = report_text
+
+    if st.session_state["tt_report"]:
+        st.markdown(st.session_state["tt_report"])
+        st.success("✅ Report Ready!")
+        st.download_button(
+            label="📥 Download Complete Report (.txt)",
+            data=st.session_state["tt_report"].encode("utf-8"),
+            file_name="TrendSutra_TikTok_Report.txt",
+            mime="text/plain",
+            key="dl_tt"
+        )
 
 # === TAB 4: VIRAL SCRIPT GENERATOR ===
-with tab4:
-    sc_col1, sc_col2, sc_col3 = st.columns([2, 1, 1])
-    with sc_col1:
-        script_topic = st.text_input("Video Topic or Reference Link:", placeholder="e.g., Best AI tools for students / paste viral link")
-    with sc_col2:
-        script_platform = st.selectbox("Platform:", ["YouTube Shorts (60s)", "Instagram Reels (45s)", "YouTube Long Video (5-8 min)"])
-    with sc_col3:
-        script_tone = st.selectbox("Tone / Style:", ["High Energy & Fast", "Storytelling & Emotional", "Funny & Relatable", "Educational & Crisp"])
+with tab_script:
+    s_col1, s_col2, s_col3 = st.columns([2, 1, 1])
+    with s_col1:
+        script_topic = st.text_input("Video Topic / Idea", placeholder="e.g., Top 3 AI tools for students, Weight loss tips...")
+    with s_col2:
+        script_platform = st.selectbox("Platform", ["YouTube Shorts (60s)", "Instagram Reels (45s)", "YouTube Long Video (5–8 min)"])
+    with s_col3:
+        script_tone = st.selectbox("Style / Tone", ["High-Energy & Viral", "Storytelling & Emotional", "Educational & Crisp", "Funny & Relatable"])
 
-    if st.button("Generate Viral Script ✍️", key="script_btn"):
+    script_btn = st.button("Generate Viral Script ✍️", key="script_go", type="primary")
+
+    if script_btn:
         if not script_topic.strip():
-            st.warning("Please enter a topic or reference link.")
-        elif check_quota_before_run():
-            target_script_lang = "Telugu" if selected_lang == "Auto-Detect Video Language" else selected_lang
-            lang_rule = get_strict_language_instruction(target_script_lang)
-            prompt = f"""
-You are TrendSutra AI, India's top Viral Scriptwriter.
-Topic/Reference: {script_topic.strip()}
-Platform: {script_platform}
-Tone: {script_tone}
-Audience Scope: {audience_scope}
-
+            st.warning("Please enter a video topic first.")
+        elif can_generate_report():
+            with st.spinner("Writing high-retention viral script..."):
+                target_lang = "Telugu (తెలుగు)" if selected_lang == "Auto-Detect Video Language" else selected_lang
+                lang_rule = build_language_directive(target_lang)
+                prompt = f"""
+You are TrendSutra AI, India's top viral scriptwriter for {audience_focus} creators.
 {lang_rule}
 
-Write a complete, ready-to-shoot viral script (with ALL headings, cues, and dialogues strictly in {target_script_lang}):
-1. 3 Scroll-Stopping Viral Hooks (0-3 Seconds)
-2. Second-by-Second Shooting Script (Voiceover + Visual/B-Roll Cues)
+Write a complete, ready-to-shoot viral video script:
+- Topic: {script_topic}
+- Platform & Duration: {script_platform}
+- Tone: {script_tone}
+
+Include these 5 structured sections (translate ALL section headings into {target_lang}):
+1. 3 Scroll-Stopping Viral Hooks (0–3 Seconds) — Question, Shocking Fact, Curiosity
+2. Second-by-Second Shooting Script (Spoken Dialogue + On-Screen Text + Visual/B-Roll Cues)
 3. High-Engagement Call to Action (CTA)
-4. Suggested BGM Mood, Sound Effects & Title/Hashtags
+4. Recommended Background Music (BGM) & Sound Effects (SFX)
+5. Viral Title, Caption & Hashtags
 """
-            report_box = st.empty()
-            result = stream_gemini_response(prompt, report_box)
-            if result:
-                st.session_state["last_report"] = result
-                increment_free_usage(st.session_state["user_email"])
-                st.success("✅ Viral Script Ready!")
+                report_text, err = run_gemini_generation(prompt)
+                if err:
+                    st.error(err)
+                else:
+                    increment_user_usage(st.session_state["user_email"])
+                    st.session_state["script_report"] = report_text
+
+    if st.session_state["script_report"]:
+        st.markdown(st.session_state["script_report"])
+        st.success("✅ Script Ready!")
+        st.download_button(
+            label="📥 Download Viral Script (.txt)",
+            data=st.session_state["script_report"].encode("utf-8"),
+            file_name="TrendSutra_Viral_Script.txt",
+            mime="text/plain",
+            key="dl_script"
+        )
 
 # === TAB 5: AI THUMBNAIL CHECKER & SCORER ===
-with tab5:
-    th_col1, th_col2 = st.columns(2)
-    with th_col1:
-        uploaded_thumb = st.file_uploader("Upload Thumbnail Image (JPG/PNG):", type=["jpg", "jpeg", "png"])
-    with th_col2:
-        thumb_yt_url = st.text_input("OR Paste YouTube Video Link to Check Thumbnail:", placeholder="https://youtu.be/...")
+with tab_thumb:
+    t_col1, t_col2 = st.columns(2)
+    with t_col1:
+        uploaded_thumb = st.file_uploader("Upload Thumbnail Image (JPG / PNG / WEBP)", type=["jpg", "jpeg", "png", "webp"])
+    with t_col2:
+        thumb_yt_url = st.text_input("OR Paste YouTube Video Link to Check Its Thumbnail", placeholder="https://youtu.be/...")
 
-    if st.button("Check Thumbnail CTR Score 🖼️", key="thumb_btn"):
+    thumb_btn = st.button("Analyze & Score Thumbnail 🖼️", key="thumb_go", type="primary")
+
+    if thumb_btn:
         if not uploaded_thumb and not thumb_yt_url.strip():
-            st.warning("Please upload a thumbnail image OR paste a YouTube link.")
-        elif check_quota_before_run():
-            from PIL import Image
-            import urllib.request
-            import io
+            st.warning("Please upload a thumbnail image or paste a YouTube video link.")
+        elif can_generate_report():
+            with st.spinner("Scanning thumbnail CTR, mobile readability & visual psychology..."):
+                from PIL import Image
+                import io
+                import urllib.request
 
-            img_obj = None
-            if uploaded_thumb is not None:
-                img_obj = Image.open(uploaded_thumb)
-            elif thumb_yt_url.strip():
-                vid_id = extract_youtube_id(thumb_yt_url.strip())
-                if vid_id:
-                    try:
-                        t_url = f"https://img.youtube.com/vi/{vid_id}/hqdefault.jpg"
-                        req = urllib.request.urlopen(t_url, timeout=8)
-                        img_obj = Image.open(io.BytesIO(req.read()))
-                    except Exception:
-                        st.error("Could not fetch thumbnail from YouTube link.")
+                img_obj = None
+                if uploaded_thumb is not None:
+                    img_obj = Image.open(uploaded_thumb)
+                else:
+                    vid_id = extract_youtube_id(thumb_yt_url.strip())
+                    if vid_id:
+                        for q in ["maxresdefault.jpg", "hqdefault.jpg"]:
+                            try:
+                                req = urllib.request.urlopen(f"https://img.youtube.com/vi/{vid_id}/{q}", timeout=8)
+                                img_obj = Image.open(io.BytesIO(req.read()))
+                                break
+                            except Exception:
+                                continue
 
-            if img_obj is not None:
-                st.image(img_obj, caption="Analyzed Thumbnail", width=360)
-                target_thumb_lang = "Telugu" if selected_lang == "Auto-Detect Video Language" else selected_lang
-                lang_rule = get_strict_language_instruction(target_thumb_lang)
-                prompt = f"""
-You are TrendSutra AI, a YouTube CTR & Thumbnail Design Expert.
-Audience: {audience_scope}
-
+                if img_obj is None:
+                    st.error("Could not load thumbnail image. Please upload the image directly.")
+                else:
+                    st.image(img_obj, caption="Analyzed Thumbnail", width=360)
+                    target_lang = "Telugu (తెలుగు)" if selected_lang == "Auto-Detect Video Language" else selected_lang
+                    lang_rule = build_language_directive(target_lang)
+                    prompt = f"""
+You are TrendSutra AI, a YouTube CTR & Thumbnail Design Expert for {audience_focus} creators.
 {lang_rule}
 
-Analyze this YouTube thumbnail image and provide a detailed CTR audit (ALL headings and text strictly in {target_thumb_lang}):
-1. Overall CTR Score (0-100) & First Impression Verdict
-2. Mobile Screen Readability Check (Text size, word count, font clarity)
-3. Color Contrast, Lighting & Face Emotion Analysis
-4. Curiosity Gap & Click Psychology
-5. Top 3 Exact Fixes to Double the Click-Through Rate (CTR)
+Analyze this YouTube thumbnail image in detail and provide a complete scorecard (translate ALL section headings into {target_lang}):
+1. Overall CTR Virality Score (0–100) & Verdict
+2. Mobile Screen Readability Check (Is text under 4 words? High contrast?)
+3. Facial Expression, Emotion & Focal Point Analysis
+4. Color Psychology & Background Separation
+5. 3 Actionable Fixes to Double Click-Through Rate (CTR)
+6. 3 Better Thumbnail Text Overlay Alternatives
 """
-                report_box = st.empty()
-                result = stream_gemini_response([prompt, img_obj], report_box)
-                if result:
-                    st.session_state["last_report"] = result
-                    increment_free_usage(st.session_state["user_email"])
-                    st.success("✅ Thumbnail Audit Complete!")
+                    report_text, err = run_gemini_generation(prompt, image_obj=img_obj)
+                    if err:
+                        st.error(err)
+                    else:
+                        increment_user_usage(st.session_state["user_email"])
+                        st.session_state["thumb_report"] = report_text
 
-# --- SINGLE DOWNLOAD BUTTON AT BOTTOM (NO DUPLICATE) ---
-if st.session_state.get("last_report"):
-    st.markdown("---")
-    st.download_button(
-        label="📥 Download Complete Report (.txt)",
-        data=st.session_state["last_report"],
-        file_name=f"TrendSutra_Report_{datetime.now().strftime('%Y%m%d_%H%M')}.txt",
-        mime="text/plain"
-    )
+    if st.session_state["thumb_report"]:
+        st.markdown(st.session_state["thumb_report"])
+        st.success("✅ Thumbnail Scorecard Ready!")
+        st.download_button(
+            label="📥 Download Thumbnail Report (.txt)",
+            data=st.session_state["thumb_report"].encode("utf-8"),
+            file_name="TrendSutra_Thumbnail_Report.txt",
+            mime="text/plain",
+            key="dl_thumb"
+        )
