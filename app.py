@@ -1,16 +1,9 @@
 import streamlit as st
-from google import genai
-from google.genai import types
-from googleapiclient.discovery import build
-from PIL import Image
-from io import BytesIO
 import re
 import os
 import base64
 import requests
 import random
-import smtplib
-from email.mime.text import MIMEText
 from datetime import datetime
 
 # --- 1. PAGE CONFIG ---
@@ -88,13 +81,13 @@ UI_STRINGS = {
         "gen_yt": "గ్రోత్ రిపోర్ట్ తయారు చేయండి 🔍",
         "gen_ig": "Instagram రిపోర్ట్ తయారు చేయండి 🔍",
         "gen_tt": "TikTok రిపోర్ట్ తయారు చేయండి 🔍",
-        "gen_script": "వైరల్ స్క్రిప్ట్ తయారు చేయండి ✍️",
+        "gen_script": "వైరల్ స్క్రిప్ట్ రాయండి ✍️",
         "gen_thumb": "థంబ్‌నెయిల్ చెక్ చేయండి 🖼️",
-        "fetching": "🔄 వీడియో వివరాలు & కామెంట్లు సేకరిస్తోంది... ⏳",
-        "generating": "⚡ రిపోర్ట్ తయారవుతోంది... ⏳",
+        "fetching": "🔄 వివరాలు సేకరిస్తోంది... ⏳",
+        "generating": "⚡ ఫాస్ట్ AI రిపోర్ట్ తయారవుతోంది... ⏳",
         "done": "✅ రిపోర్ట్ సిద్ధమైంది!",
         "download": "📥 పూర్తి రిపోర్ట్ డౌన్‌లోడ్ చేయండి (.txt)",
-        "paste_warn": "దయచేసి వివరాలు ఎంటర్ చేయండి.",
+        "paste_warn": "దయచేసి వివరాలు లేదా లింక్ ఇవ్వండి.",
         "lock_err": "🔒 మీ 3 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి! అన్‌లిమిటెడ్ కోసం ఎడమ వైపు Pro Plan తీసుకోండి.",
         "bad_link": "❌ సరైన వీడియో లింక్ ఇవ్వండి.",
         "no_data": "❌ వీడియో వివరాలు పొందలేకపోయాము. Public లో ఉందో లేదో చూడండి."
@@ -114,13 +107,13 @@ UI_STRINGS = {
         "gen_yt": "ग्रोथ रिपोर्ट बनाएं 🔍",
         "gen_ig": "Instagram रिपोर्ट बनाएं 🔍",
         "gen_tt": "TikTok रिपोर्ट बनाएं 🔍",
-        "gen_script": "वायरल स्क्रिप्ट बनाएं ✍️",
+        "gen_script": "वायरल स्क्रिप्ट लिखें ✍️",
         "gen_thumb": "थंबनेल चेक करें 🖼️",
-        "fetching": "🔄 वीडियो विवरण और कमेंट्स लिए जा रहे हैं... ⏳",
-        "generating": "⚡ रिपोर्ट तैयार हो रही है... ⏳",
+        "fetching": "🔄 विवरण लिया जा रहा है... ⏳",
+        "generating": "⚡ फास्ट AI रिपोर्ट तैयार हो रही है... ⏳",
         "done": "✅ रिपोर्ट तैयार है!",
         "download": "📥 पूरी रिपोर्ट डाउनलोड करें (.txt)",
-        "paste_warn": "कृपया विवरण दर्ज करें।",
+        "paste_warn": "कृपया लिंक या टॉपिक दर्ज करें।",
         "lock_err": "🔒 आपकी 3 मुफ्त रिपोर्ट पूरी हो गई हैं! अनलिमिटेड के लिए Pro Plan लें।",
         "bad_link": "❌ सही वीडियो लिंक दर्ज करें।",
         "no_data": "❌ वीडियो डेटा नहीं मिल सका। जांचें कि वीडियो Public है।"
@@ -142,11 +135,11 @@ UI_STRINGS = {
         "gen_tt": "Generate TikTok Report 🔍",
         "gen_script": "Generate Viral Script ✍️",
         "gen_thumb": "Check & Score Thumbnail 🖼️",
-        "fetching": "🔄 Fetching details & comments... ⏳",
-        "generating": "⚡ Generating AI report... ⏳",
+        "fetching": "🔄 Fetching details... ⏳",
+        "generating": "⚡ Generating fast AI report... ⏳",
         "done": "✅ Report Ready!",
         "download": "📥 Download Complete Report (.txt)",
-        "paste_warn": "Please enter required details first.",
+        "paste_warn": "Please enter a link or topic first.",
         "lock_err": "🔒 Your 3 Free Reports are used! Upgrade to Pro on the left.",
         "bad_link": "❌ Please enter a valid video link.",
         "no_data": "❌ Could not fetch video details. Make sure it is Public."
@@ -156,7 +149,7 @@ UI_STRINGS = {
 def get_ui(lang_choice):
     if "Telugu" in lang_choice or "Tenglish" in lang_choice:
         return UI_STRINGS["Telugu"]
-    if "Hindi" in lang_choice or "Hinglish" in lang_choice or "Bhojpuri" in lang_choice:
+    if "Hindi" in lang_choice or "Hinglish" in lang_choice:
         return UI_STRINGS["Hindi"]
     return UI_STRINGS["Default"]
 
@@ -167,19 +160,18 @@ st.markdown("""
     header[data-testid="stHeader"] { background: transparent !important; }
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
 
-    .block-container { padding-top: 0.7rem !important; padding-bottom: 0.8rem !important; max-width: 1240px; }
+    .block-container { padding-top: 0.7rem !important; padding-bottom: 0.8rem !important; max-width: 1220px; }
     section[data-testid="stSidebar"] .block-container { padding-top: 0.6rem !important; padding-bottom: 0.4rem !important; }
     section[data-testid="stSidebar"] hr { margin: 0.45rem 0 !important; }
     section[data-testid="stSidebar"] .stMarkdown p { margin-bottom: 0.25rem !important; font-size: 0.88rem !important; }
 
-    /* Full Green Border around Header Banner */
     .center-banner {
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 14px 20px;
-        border-radius: 14px;
+        padding: 12px 18px;
+        border-radius: 12px;
         border: 2px solid #10b981;
-        box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
-        margin-bottom: 12px;
+        box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+        margin-bottom: 10px;
         text-align: center;
         color: #ffffff;
     }
@@ -198,13 +190,12 @@ st.markdown("""
         margin-top: 5px;
     }
 
-    /* Full Green Border around Main Tabs Container */
     div[data-testid="stTabs"] {
         border: 2px solid #10b981;
-        border-radius: 14px;
-        padding: 14px 18px 18px 18px;
-        background: rgba(15, 23, 42, 0.55);
-        box-shadow: 0 0 16px rgba(16, 185, 129, 0.16);
+        border-radius: 12px;
+        padding: 12px 16px 16px 16px;
+        background-color: rgba(15, 23, 42, 0.45);
+        box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
         margin-top: 6px;
     }
 
@@ -224,6 +215,8 @@ for key, default in [
     ("otp_target", ""),
     ("pro_unlocked", False),
     ("pro_label", ""),
+    ("free_used_cache", None),
+    ("free_used_email", ""),
     ("yt_report", ""),
     ("yt_vid_id", ""),
     ("yt_detected_lang", ""),
@@ -244,11 +237,12 @@ try:
 except Exception:
     pass
 
-# --- 7. GOOGLE SHEET HELPERS (CACHED FOR SPEED) ---
-@st.cache_data(ttl=30, show_spinner=False)
+# --- 7. FAST GOOGLE SHEET HELPERS (SESSION CACHED FOR 0-SECOND UI) ---
 def get_free_used_count(user_id):
     if not SHEET_API or not user_id:
         return 0
+    if st.session_state.free_used_email == user_id and st.session_state.free_used_cache is not None:
+        return st.session_state.free_used_cache
     try:
         r = requests.get(
             SHEET_API,
@@ -257,22 +251,28 @@ def get_free_used_count(user_id):
             allow_redirects=True
         )
         if r.status_code == 200 and r.text.strip().isdigit():
-            return min(3, int(r.text.strip()))
+            val = min(3, int(r.text.strip()))
+            st.session_state.free_used_cache = val
+            st.session_state.free_used_email = user_id
+            return val
     except Exception:
         pass
     return 0
 
 def increment_free_used(user_id):
-    if not SHEET_API or not user_id:
+    if not user_id:
+        return
+    if st.session_state.free_used_cache is not None:
+        st.session_state.free_used_cache = min(3, st.session_state.free_used_cache + 1)
+    if not SHEET_API:
         return
     try:
         requests.get(
             SHEET_API,
-            params={"device": user_id, "inc": "1", "_ts": str(datetime.utcnow().timestamp())},
-            timeout=5,
+            params={"device": user_id, "inc": "1"},
+            timeout=4,
             allow_redirects=True
         )
-        get_free_used_count.clear()
     except Exception:
         pass
 
@@ -282,8 +282,8 @@ def log_usage_to_sheet(user_id, platform, url):
     try:
         requests.get(
             SHEET_API,
-            params={"log": "1", "device": user_id, "platform": platform, "url": url[:120]},
-            timeout=4,
+            params={"log": "1", "device": user_id, "platform": platform, "url": url[:180]},
+            timeout=3,
             allow_redirects=True
         )
     except Exception:
@@ -300,8 +300,8 @@ def verify_payment_id(pid, plan="1m"):
     try:
         r = requests.get(
             SHEET_API,
-            params={"pid": pid, "plan": plan, "_ts": str(datetime.utcnow().timestamp())},
-            timeout=8,
+            params={"pid": pid, "plan": plan},
+            timeout=6,
             allow_redirects=True
         )
         if r.status_code == 200:
@@ -320,13 +320,19 @@ if qp_pid and not st.session_state.pro_unlocked:
         st.session_state.pro_unlocked = True
         st.session_state.pro_label = "PRO ACTIVE"
 
-# --- 9. EMAIL OTP SENDER ---
+# --- 9. LAZY EMAIL OTP SENDER ---
 def send_otp_email(to_email, code):
     if not SENDER_EMAIL or not SENDER_PASS:
         return False, "SMTP not configured"
     try:
+        import smtplib
+        from email.mime.text import MIMEText
         msg = MIMEText(
-            f"Welcome to TrendSutra AI (1 AI • 1 India)!\n\nYour 6-digit verification code is: {code}\n\n"
+            f"Welcome to TrendSutra AI (1 AI • 1 India)!
+
+Your 6-digit verification code is: {code}
+
+"
             f"Enter this code on TrendSutra AI to unlock your 3 Free Growth Reports."
         )
         msg["Subject"] = f"{code} is your TrendSutra AI Code"
@@ -339,7 +345,7 @@ def send_otp_email(to_email, code):
     except Exception as e:
         return False, str(e)
 
-# --- 10. YOUTUBE DATA FETCHER ---
+# --- 10. YOUTUBE DATA FETCHER (LAZY IMPORT FOR FAST BOOT) ---
 def extract_youtube_id(url):
     patterns = [
         r"(?:v=|\/)([0-9A-Za-z_-]{11}).*",
@@ -357,7 +363,8 @@ def fetch_youtube_details(video_id):
     if not YOUTUBE_KEY:
         return None
     try:
-        yt = build("youtube", "v3", developerKey=YOUTUBE_KEY)
+        from googleapiclient.discovery import build
+        yt = build("youtube", "v3", developerKey=YOUTUBE_KEY, cache_discovery=False)
         v_res = yt.videos().list(part="snippet,statistics", id=video_id).execute()
         if not v_res.get("items"):
             return None
@@ -372,35 +379,44 @@ def fetch_youtube_details(video_id):
             for c in c_res.get("items", []):
                 top = c["snippet"]["topLevelComment"]["snippet"]
                 author = top.get("authorDisplayName", "Viewer")
-                text = top.get("textDisplay", "").strip().replace("\n", " ")
+                text = top.get("textDisplay", "").strip().replace("
+", " ")
                 if text:
-                    comments.append(f"{author}: {text[:200]}")
+                    comments.append(f"{author}: {text[:180]}")
         except Exception:
             pass
+        thumbs = snip.get("thumbnails", {})
+        thumb_url = (
+            thumbs.get("maxres", {}).get("url")
+            or thumbs.get("high", {}).get("url")
+            or thumbs.get("medium", {}).get("url")
+            or f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg"
+        )
         return {
             "title": snip.get("title", ""),
             "channel": snip.get("channelTitle", ""),
             "audio_lang": snip.get("defaultAudioLanguage", "") or snip.get("defaultLanguage", ""),
-            "description": snip.get("description", "")[:1000],
+            "description": snip.get("description", "")[:900],
             "tags": snip.get("tags", [])[:15],
             "views": int(stats.get("viewCount", 0)),
             "likes": int(stats.get("likeCount", 0)),
             "comment_count": int(stats.get("commentCount", 0)),
-            "comments": comments
+            "comments": comments,
+            "thumb_url": thumb_url
         }
     except Exception:
         return None
 
-# --- 11. ULTRA-FAST STREAMING GEMINI ENGINE (UPDATED 3.x & 2.5 MODELS) ---
+# --- 11. ULTRA-FAST GEMINI AI WITH 4-KEY SMART FAILOVER ---
 FAST_MODELS = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
-    "gemini-3-flash-preview",
-    "gemini-2.5-flash"
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview"
 ]
 
-@st.cache_resource
-def get_gemini_client(api_key):
+@st.cache_resource(show_spinner=False)
+def get_genai_client(api_key):
+    from google import genai
     return genai.Client(api_key=api_key)
 
 def clean_mentor_word(text):
@@ -409,26 +425,31 @@ def clean_mentor_word(text):
 def generate_report_stream(contents):
     if not GEMINI_KEYS:
         raise RuntimeError("API Key missing in Secrets.")
+    from google.genai import types
     last_err = ""
     for api_key in GEMINI_KEYS:
-        client = get_gemini_client(api_key)
-        for model_name in FAST_MODELS:
-            try:
-                response = client.models.generate_content_stream(
-                    model=model_name,
-                    contents=contents,
-                    config=types.GenerateContentConfig(temperature=0.75, max_output_tokens=6000)
-                )
-                yielded = False
-                for chunk in response:
-                    if chunk.text:
-                        yielded = True
-                        yield clean_mentor_word(chunk.text)
-                if yielded:
-                    return
-            except Exception as me:
-                last_err = str(me)
-                continue
+        try:
+            client = get_genai_client(api_key)
+            for model_name in FAST_MODELS:
+                try:
+                    response = client.models.generate_content_stream(
+                        model=model_name,
+                        contents=contents,
+                        config=types.GenerateContentConfig(temperature=0.75, max_output_tokens=3072)
+                    )
+                    yielded = False
+                    for chunk in response:
+                        if chunk.text:
+                            yielded = True
+                            yield clean_mentor_word(chunk.text)
+                    if yielded:
+                        return
+                except Exception as me:
+                    last_err = str(me)
+                    continue
+        except Exception as ke:
+            last_err = str(ke)
+            continue
     raise RuntimeError(f"AI సర్వర్ రద్దీగా ఉంది. 5 సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. ({last_err})")
 
 # --- 12. COMPACT NO-SCROLL SIDEBAR ---
@@ -459,7 +480,8 @@ with st.sidebar:
     else:
         st.info(f"🎁 {ui['login_for_free']}")
 
-    st.markdown(f"• **1 Month:** ₹100 👉 [Pay ₹100]({RAZORPAY_1M})\n• **12 Months:** ₹1,000 👉 [Pay ₹1,000]({RAZORPAY_12M})")
+    st.markdown(f"• **1 Month:** ₹100 👉 [Pay ₹100]({RAZORPAY_1M})
+• **12 Months:** ₹1,000 👉 [Pay ₹1,000]({RAZORPAY_12M})")
     plan_choice = st.radio("Plan:", ["1M (₹100)", "12M (₹1,000)"], horizontal=True, label_visibility="collapsed")
     pay_input = st.text_input("Payment ID:", placeholder="Paste Payment ID (pay_...)", label_visibility="collapsed")
     if st.button("Unlock Pro 🔓", use_container_width=True):
@@ -553,6 +575,7 @@ else:
         if st.session_state.verified_email and st.button("Logout", use_container_width=True):
             st.session_state.verified_email = ""
             st.session_state.pro_unlocked = False
+            st.session_state.free_used_cache = None
             try:
                 if hasattr(st, "logout"):
                     st.logout()
@@ -560,7 +583,7 @@ else:
                 pass
             st.rerun()
 
-# --- 15. MAIN WORKSPACE (5 TABS INSIDE FULL GREEN BORDER) ---
+# --- 15. MAIN WORKSPACE (5 TABS INSIDE GREEN BORDER) ---
 tab_yt, tab_ig, tab_tt, tab_script, tab_thumb = st.tabs([
     "📺 YouTube Analyzer",
     "📸 Instagram Reels",
@@ -569,7 +592,6 @@ tab_yt, tab_ig, tab_tt, tab_script, tab_thumb = st.tabs([
     "🖼️ AI Thumbnail Checker & Scorer"
 ])
 
-# TAB 1: YOUTUBE ANALYZER
 with tab_yt:
     yc1, yc2, yc3 = st.columns([3.4, 1.8, 1.8])
     with yc1:
@@ -595,9 +617,10 @@ with tab_yt:
                     yt_status_slot.empty()
                     st.error(ui["no_data"])
                 else:
-                    comments_block = "\n".join(data["comments"][:12]) if data["comments"] else "No public comments available."
+                    comments_block = "
+".join(data["comments"][:12]) if data["comments"] else "No public comments available."
                     lang_instruction = (
-                        "First, automatically detect the primary spoken/written language of this video from its Title, Description, Audio Language tag, and Comments (e.g., Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu, Bhojpuri, English, etc.). Start the very first line with: **🌐 Detected Video Language: <Language Name>** and write the ENTIRE 6-section report in that exact detected language!"
+                        "First, automatically detect the primary spoken/written language of this video from its Title, Description, Audio Language tag, and Comments. Start the very first line with: **🌐 Detected Video Language: <Language Name>** and write the ENTIRE 6-section report in that exact detected language!"
                         if "Auto-Detect" in report_lang
                         else f"Start the very first line with: **🌐 Report Language: {report_lang}** and write the ENTIRE 6-section report in **{report_lang}**!"
                     )
@@ -606,23 +629,21 @@ with tab_yt:
 You are a warm, encouraging, expert human social media growth advisor ("సలహాదారు" / advisor).
 {lang_instruction}
 Target Audience Scope: **{audience_scope}**.
-Write a deeply detailed, crystal-clear, easy-to-understand growth audit report (900 to 1,200 words) using simple everyday spoken words (if writing in Telugu NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
+Write a crisp, high-impact, easy-to-read growth audit report (700 to 950 words) using simple everyday spoken words (if writing in Telugu NEVER use 'మెంటర్'—use 'సలహాదారు' instead).
 
 VIDEO DATA:
-- Channel: {data['channel']}
-- Title: {data['title']}
-- Audio Tag: {data['audio_lang']}
+- Channel: {data['channel']} | Title: {data['title']} | Audio Tag: {data['audio_lang']}
 - Views: {data['views']:,} | Likes: {data['likes']:,} | Comments: {data['comment_count']:,}
 - Description: {data['description']}
 - Tags: {', '.join(data['tags'])}
-- Real Audience Comments:
+- Audience Comments:
 {comments_block}
 
-STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target report language):
+STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into target report language):
 ### 🎬 1. Video Story Recap & Creator Appreciation
-### 💬 2. Real Audience Comments & Translation
+### 💬 2. Real Audience Comments & Reply Templates
 ### 🔥 3. 3 Next Viral Video Ideas + 5-Second Opening Hooks
-### 🎯 4. Copy-Paste SEO Makeover (Titles, Description & 15 Tags)
+### 🎯 4. Copy-Paste SEO Makeover (3 Titles, Description & 15 Tags)
 ### 💰 5. Monetization & Earning Blueprint
 ### 📅 6. 30-Day Step-by-Step Action Plan
 """
@@ -648,15 +669,8 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
 
     if st.session_state.yt_report and not run_yt:
         st.success(ui["done"])
-        st.download_button(
-            ui["download"],
-            data=st.session_state.yt_report,
-            file_name=f"TrendSutra_Report_{st.session_state.yt_vid_id or 'YouTube'}.txt",
-            mime="text/plain",
-            use_container_width=True
-        )
         st.markdown(st.session_state.yt_report)
-    elif st.session_state.yt_report and run_yt:
+    if st.session_state.yt_report:
         st.download_button(
             ui["download"],
             data=st.session_state.yt_report,
@@ -665,7 +679,6 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
             use_container_width=True
         )
 
-# TAB 2: INSTAGRAM REELS
 with tab_ig:
     ic1, ic2, ic3 = st.columns([3.4, 1.8, 1.8])
     with ic1:
@@ -685,7 +698,7 @@ with tab_ig:
             target_l = "Telugu or Hindi or English" if "Auto-Detect" in report_lang else report_lang
             ig_prompt = f"""
 You are a warm, encouraging human Instagram Reels growth advisor ("సలహాదారు" / advisor).
-Write a detailed 6-section Instagram Reels growth audit (900+ words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
+Write a crisp 6-section Instagram Reels growth audit (700–900 words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
 Reel Link: {ig_url.strip()}
 Include:
 1. Creator Appreciation & Reel Strategy Overview
@@ -712,10 +725,16 @@ Include:
 
     if st.session_state.ig_report and not run_ig:
         st.success(ui["done"])
-        st.download_button(ui["download"], data=st.session_state.ig_report, file_name="TrendSutra_Instagram_Report.txt", mime="text/plain", use_container_width=True)
         st.markdown(st.session_state.ig_report)
+    if st.session_state.ig_report:
+        st.download_button(
+            ui["download"],
+            data=st.session_state.ig_report,
+            file_name="TrendSutra_Instagram_Report.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
 
-# TAB 3: TIKTOK ANALYZER
 with tab_tt:
     tc1, tc2, tc3 = st.columns([3.4, 1.8, 1.8])
     with tc1:
@@ -732,10 +751,10 @@ with tab_tt:
             st.error(ui["lock_err"])
         else:
             tt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "English (or selected regional language)" if "Auto-Detect" in report_lang else report_lang
+            target_l = "English or Hindi" if "Auto-Detect" in report_lang else report_lang
             tt_prompt = f"""
 You are a warm, encouraging human TikTok growth advisor ("సలహాదారు" / advisor).
-Write a detailed 6-section TikTok growth audit (900+ words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
+Write a crisp 6-section TikTok growth audit (700–900 words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
 TikTok Link: {tt_url.strip()}
 Include:
 1. Creator Appreciation & Viral Potential Overview
@@ -762,32 +781,26 @@ Include:
 
     if st.session_state.tt_report and not run_tt:
         st.success(ui["done"])
-        st.download_button(ui["download"], data=st.session_state.tt_report, file_name="TrendSutra_TikTok_Report.txt", mime="text/plain", use_container_width=True)
         st.markdown(st.session_state.tt_report)
+    if st.session_state.tt_report:
+        st.download_button(
+            ui["download"],
+            data=st.session_state.tt_report,
+            file_name="TrendSutra_TikTok_Report.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
 
-# TAB 4: VIRAL SCRIPT GENERATOR
 with tab_script:
-    sc1, sc2, sc3 = st.columns([2.6, 1.4, 1.4])
+    sc1, sc2, sc3 = st.columns([3.0, 1.5, 1.5])
     with sc1:
-        script_topic = st.text_input(
-            "Video Topic",
-            placeholder="Enter your video topic (e.g., Best AI tools for students / Weight loss tips)...",
-            label_visibility="collapsed"
-        )
+        script_topic = st.text_input("Script Topic", placeholder="Enter Video Topic or Reference Viral Link...", label_visibility="collapsed")
     with sc2:
-        script_platform = st.selectbox(
-            "Platform",
-            ["YouTube Shorts (60s)", "Instagram Reels (45s)", "YouTube Long Video (8-10m)"],
-            label_visibility="collapsed"
-        )
+        script_platform = st.selectbox("Platform", ["YouTube Shorts (60s)", "Instagram Reels (45s)", "YouTube Long Video (8m)", "TikTok (60s)"], label_visibility="collapsed")
     with sc3:
-        script_tone = st.selectbox(
-            "Tone",
-            ["Energetic & Viral", "Storytelling & Emotional", "Educational & Clear", "Funny & Relatable"],
-            label_visibility="collapsed"
-        )
+        script_tone = st.selectbox("Tone", ["High-Energy Viral", "Storytelling & Emotional", "Educational & Simple", "Funny & Desi Slang"], label_visibility="collapsed")
 
-    sb1, sb2 = st.columns([1.8, 3.2])
+    sb1, sb2 = st.columns([2.2, 4.8])
     with sb1:
         run_script = st.button(ui["gen_script"], key="btn_script", type="primary", use_container_width=True)
     with sb2:
@@ -800,29 +813,24 @@ with tab_script:
             st.error(ui["lock_err"])
         else:
             script_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "Telugu (తెలుగు)" if "Auto-Detect" in report_lang else report_lang
+            target_l = "Telugu (తెలుగు) or Tenglish" if "Auto-Detect" in report_lang else report_lang
             script_prompt = f"""
-You are a top viral content scriptwriter and creative director.
-Write a ready-to-shoot, high-retention viral script in **{target_l}** for a **{audience_scope}** audience using natural, everyday spoken language (avoid bookish words; never use 'మెంటర్').
+You are a top viral content scriptwriter and advisor ("సలహాదారు").
+Write a ready-to-shoot viral video script in **{target_l}** for **{script_platform}** with a **{script_tone}** style targeting a **{audience_scope}** audience.
+Topic / Reference: {script_topic.strip()}
 
-- Topic: {script_topic.strip()}
-- Format: {script_platform}
-- Style/Tone: {script_tone}
-
-STRICTLY INCLUDE THESE 5 SECTIONS:
-### 🔥 1. 3 Scroll-Stopping Opening Hooks (0–3 Seconds)
-- Give 3 different word-for-word opening lines (Curiosity Hook, Shocking Fact Hook, Direct Question Hook).
+STRICTLY INCLUDE:
+### 🪝 1. 3 Scroll-Stopping Opening Hooks (0–3 Seconds)
+- Give 3 different high-retention hook lines (Curiosity, Shock/Fact, Direct Question).
 
 ### 🎬 2. Second-by-Second Shooting Script (Voiceover + Visual Cues)
-- Provide exact spoken lines alongside **[Visual / B-Roll / Text on Screen]** instructions and **[Voice Emotion / Pause]** markers.
+- Break into timestamps with exact spoken dialogue and `[Visual / B-Roll / Text on Screen]` cues.
 
-### 🎯 3. High-Engagement Ending & Call-to-Action (CTA)
-- A natural closing line that boosts comments, shares, and subscribes without sounding desperate.
+### 🔊 3. Desi BGM, Sound Effects (SFX) & Pacing Tips
+- Suggest where to add pauses, voice emphasis, and background music energy shifts.
 
-### 🎵 4. Recommended BGM & Sound Effects (SFX)
-- Suggest the exact mood of background music and 3 places to add sound effects.
-
-### 🔍 5. Viral Title, Caption & 10 Hashtags
+### 📣 4. High-Converting Call to Action (CTA) & Pinned Comment
+- End with a natural CTA that boosts comments and shares.
 """
             report_box = st.empty()
             full_text = ""
@@ -834,93 +842,117 @@ STRICTLY INCLUDE THESE 5 SECTIONS:
                 st.session_state.script_report = full_text
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
-                log_usage_to_sheet(st.session_state.verified_email or "PRO", "ScriptGen", script_topic.strip())
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", "ViralScript", script_topic.strip())
             except Exception as e:
                 script_status_slot.empty()
                 st.error(str(e))
 
     if st.session_state.script_report and not run_script:
         st.success(ui["done"])
-        st.download_button(ui["download"], data=st.session_state.script_report, file_name="TrendSutra_Viral_Script.txt", mime="text/plain", use_container_width=True)
         st.markdown(st.session_state.script_report)
+    if st.session_state.script_report:
+        st.download_button(
+            ui["download"],
+            data=st.session_state.script_report,
+            file_name="TrendSutra_Viral_Script.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
 
-# TAB 5: AI THUMBNAIL CHECKER & SCORER
 with tab_thumb:
-    th1, th2 = st.columns([2.2, 2.8])
+    th1, th2 = st.columns([1.5, 1.5])
     with th1:
-        uploaded_thumb = st.file_uploader("Upload Thumbnail Image (JPG/PNG)", type=["jpg", "jpeg", "png"])
+        thumb_file = st.file_uploader("Upload Thumbnail Image (JPG/PNG)", type=["jpg", "jpeg", "png"])
     with th2:
-        thumb_yt_url = st.text_input("Or Paste YouTube Video Link to Fetch Thumbnail", placeholder="https://youtube.com/watch?v=...")
-        thumb_title_ctx = st.text_input("Video Title (Optional - helps check Title + Thumbnail match)", placeholder="Enter your planned video title...")
+        thumb_yt_url = st.text_input("Or Paste YouTube Video Link to Audit its Thumbnail:", placeholder="https://youtu.be/...")
+        thumb_title_ctx = st.text_input("Optional Video Title (for CTR match check):", placeholder="Enter your video title...")
 
-    tb1, tb2 = st.columns([1.8, 3.2])
+    tb1, tb2 = st.columns([2.2, 4.8])
     with tb1:
         run_thumb = st.button(ui["gen_thumb"], key="btn_thumb", type="primary", use_container_width=True)
     with tb2:
         thumb_status_slot = st.empty()
 
     if run_thumb:
-        pil_img = None
-        if uploaded_thumb is not None:
-            pil_img = Image.open(uploaded_thumb)
-        elif thumb_yt_url.strip():
-            vid = extract_youtube_id(thumb_yt_url.strip())
-            if vid:
-                for res_q in ["maxresdefault.jpg", "hqdefault.jpg"]:
-                    try:
-                        img_resp = requests.get(f"https://img.youtube.com/vi/{vid}/{res_q}", timeout=6)
-                        if img_resp.status_code == 200 and len(img_resp.content) > 2000:
-                            pil_img = Image.open(BytesIO(img_resp.content))
-                            break
-                    except Exception:
-                        pass
-
-        if pil_img is None:
-            st.warning("⚠️ Please upload a Thumbnail image OR paste a valid YouTube video link first.")
+        if not thumb_file and not thumb_yt_url.strip():
+            st.warning(ui["paste_warn"])
         elif not st.session_state.pro_unlocked and free_left <= 0:
             st.error(ui["lock_err"])
         else:
-            prev_col, res_col = st.columns([1.3, 2.7])
-            with prev_col:
-                st.image(pil_img, caption="Analyzed Thumbnail", use_container_width=True)
-            with res_col:
+            thumb_status_slot.markdown(f'<div class="loading-pill">{ui["fetching"]}</div>', unsafe_allow_html=True)
+            img_obj = None
+            fetched_title = thumb_title_ctx.strip()
+            try:
+                from PIL import Image
+                from io import BytesIO
+                if thumb_file is not None:
+                    img_obj = Image.open(thumb_file).convert("RGB")
+                elif thumb_yt_url.strip():
+                    vid_id = extract_youtube_id(thumb_yt_url.strip())
+                    if not vid_id:
+                        thumb_status_slot.empty()
+                        st.error(ui["bad_link"])
+                    else:
+                        yt_info = fetch_youtube_details(vid_id)
+                        t_url = yt_info["thumb_url"] if yt_info else f"https://img.youtube.com/vi/{vid_id}/hqdefault.jpg"
+                        if yt_info and not fetched_title:
+                            fetched_title = yt_info["title"]
+                        resp = requests.get(t_url, timeout=8)
+                        if resp.status_code == 200:
+                            img_obj = Image.open(BytesIO(resp.content)).convert("RGB")
+                        else:
+                            thumb_status_slot.empty()
+                            st.error(ui["no_data"])
+            except Exception as img_e:
+                thumb_status_slot.empty()
+                st.error(f"Image load error: {img_e}")
+
+            if img_obj is not None:
+                img_obj.thumbnail((1024, 1024))
+                st.image(img_obj, caption="Analyzed Thumbnail Preview", width=360)
                 thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-                target_l = "Telugu (తెలుగు)" if "Auto-Detect" in report_lang else report_lang
+                target_l = "Telugu (తెలుగు) or English" if "Auto-Detect" in report_lang else report_lang
                 thumb_prompt = f"""
-You are a YouTube CTR & Thumbnail Design Expert. Analyze this thumbnail image carefully and write a practical, encouraging audit report in **{target_l}** for a **{audience_scope}** audience (use simple spoken language; never use 'మెంటర్').
-Planned Video Title: {thumb_title_ctx.strip() or 'Not provided'}
+You are a YouTube CTR & Thumbnail Design Expert ("సలహాదారు").
+Analyze this thumbnail image and write a clear, actionable audit in **{target_l}** for a **{audience_scope}** audience.
+Video Title Context: {fetched_title if fetched_title else "Not provided"}
 
-STRICTLY PROVIDE THESE 5 SECTIONS:
-### 🏆 1. Overall CTR Score: [XX / 100] & First-Glance Verdict
-- Explain what a viewer notices in the first 0.5 seconds.
+STRICTLY INCLUDE:
+### 🎯 1. Overall CTR Score: XX / 100
+- Give an honest score out of 100 and explain why in 2 lines.
 
-### 📱 2. Mobile Screen Readability Check
-- Is the text too small or cluttered on a phone screen? How many words are visible?
+### 📱 2. Mobile Screen Readability & Text Check
+- Are the words readable on a small phone screen? Is there too much text?
 
-### 🎨 3. Color Contrast, Lighting & Face Emotion Audit
-- Evaluate background vs. subject separation, brightness, and facial expression impact.
+### 🎨 3. Color Contrast, Face Emotion & Focal Point
+- Evaluate eye-tracking focus, background separation, and facial expression impact.
 
-### 🛠️ 4. 3 Actionable Fixes to Boost Clicks (CTR)
-- Give 3 exact, easy changes to make this thumbnail get more clicks immediately.
-
-### ✍️ 5. 3 Better Short Thumbnail Text Alternatives (Max 3–4 Words)
+### 🛠️ 4. Top 3 Instant Fixes to Double Clicks (CTR)
+- Give 3 specific, easy-to-apply visual changes and 2 better 3-word thumbnail text ideas.
 """
                 report_box = st.empty()
                 full_text = ""
                 try:
-                    for piece in generate_report_stream([thumb_prompt, pil_img]):
+                    for piece in generate_report_stream([thumb_prompt, img_obj]):
                         full_text += piece
                         report_box.markdown(full_text)
                     thumb_status_slot.empty()
                     st.session_state.thumb_report = full_text
                     if not st.session_state.pro_unlocked:
                         increment_free_used(st.session_state.verified_email)
-                    log_usage_to_sheet(st.session_state.verified_email or "PRO", "ThumbnailCheck", thumb_title_ctx.strip() or "ImageUpload")
+                    log_usage_to_sheet(st.session_state.verified_email or "PRO", "ThumbnailCheck", fetched_title or "UploadedImage")
                 except Exception as e:
                     thumb_status_slot.empty()
                     st.error(str(e))
 
     if st.session_state.thumb_report and not run_thumb:
         st.success(ui["done"])
-        st.download_button(ui["download"], data=st.session_state.thumb_report, file_name="TrendSutra_Thumbnail_Audit.txt", mime="text/plain", use_container_width=True)
         st.markdown(st.session_state.thumb_report)
+    if st.session_state.thumb_report:
+        st.download_button(
+            ui["download"],
+            data=st.session_state.thumb_report,
+            file_name="TrendSutra_Thumbnail_Audit.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
