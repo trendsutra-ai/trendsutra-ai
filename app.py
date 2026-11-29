@@ -1116,6 +1116,134 @@ with tab_script:
             target_l = "Telugu (తెలుగు)" if "Auto-Detect" in report_lang else report_lang
             script_prompt = f"""
 You are a warm, encouraging, expert human viral video scriptwriter ("సలహాదారు" / advisor).
-Write a complete,
+Write a complete, ready-to-record, high-retention viral script in **{target_l}** for **{script_platform}** with a **{script_tone}** tone, targeting a **{audience_scope}** audience.
+Use simple, natural, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
 
-            
+VIDEO TOPIC: {script_topic.strip()}
+
+STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
+### 🎯 1. 3 High-CTR Title & Thumbnail Text Ideas
+- Provide 3 curiosity-driven titles and bold 3-word thumbnail text overlays.
+
+### ⚡ 2. 3 Viral 5-Second Opening Hooks (Word-for-Word)
+- Write 3 different scroll-stopping opening hooks with camera/visual cues.
+
+### 🎬 3. Complete Word-for-Word Video Script (With Visual & B-Roll Cues)
+- Write the full spoken script broken into clear scenes/timestamps ([0:00-0:05 Hook], [0:05-0:20 Setup], [Main Value / Story], [Climax / Twist], [Call-to-Action]).
+- Include exact camera expressions, on-screen text popups, and B-roll suggestions in brackets.
+
+### 🔁 4. Retention Triggers & Pattern Interrupts
+- List 3 specific moments in the script designed to stop viewers from swiping away.
+
+### 📢 5. Caption, Description & 15 Viral Tags/Hashtags
+- Provide a ready-to-paste caption/description and 15 searchable tags.
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_report_stream(script_prompt):
+                    full_text += piece
+                    report_box.markdown(full_text)
+                script_status_slot.empty()
+                st.session_state.script_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", f"Script-{script_platform}", script_topic.strip())
+                st.rerun()
+            except Exception as e:
+                script_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.script_report:
+        st.success(ui["done"])
+        st.download_button(
+            ui["download"],
+            data=st.session_state.script_report,
+            file_name="TrendSutra_Viral_Script.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        st.markdown(st.session_state.script_report)
+
+with tab_thumb:
+    tc_col1, tc_col2 = st.columns([2.5, 2.5])
+    with tc_col1:
+        thumb_file = st.file_uploader(
+            "Upload Thumbnail Image (JPG, PNG, WEBP)",
+            type=["jpg", "jpeg", "png", "webp"],
+            key="thumb_uploader"
+        )
+    with tc_col2:
+        thumb_title = st.text_input(
+            "Video Title (Optional)",
+            placeholder="Enter Video Title to check Title + Thumbnail synergy..."
+        )
+        run_thumb = st.button("🖼️ Check Thumbnail CTR & Score", key="btn_thumb", type="primary", use_container_width=True)
+        thumb_status_slot = st.empty()
+
+    if thumb_file is not None:
+        st.image(thumb_file, caption="Uploaded Thumbnail Preview", width=360)
+
+    if run_thumb:
+        if thumb_file is None:
+            st.warning("⚠️ దయచేసి ముందుగా Thumbnail ఇమేజ్ అప్‌లోడ్ చేయండి. / Please upload a thumbnail image first.")
+        elif not st.session_state.pro_unlocked and free_left <= 0:
+            st.error(ui["lock_err"])
+        else:
+            thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
+            target_l = "Telugu (తెలుగు)" if "Auto-Detect" in report_lang else report_lang
+            img_bytes = thumb_file.getvalue()
+            mime_type = thumb_file.type or "image/png"
+            image_part = types.Part.from_bytes(data=img_bytes, mime_type=mime_type)
+
+            thumb_prompt = f"""
+You are a warm, encouraging, expert YouTube & Social Media CTR & Thumbnail design advisor ("సలహాదారు" / advisor).
+Analyze this uploaded thumbnail image in detail and write a clear, actionable audit report in **{target_l}** for a **{audience_scope}** audience.
+Use simple, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
+Video Title Context: {thumb_title.strip() if thumb_title.strip() else "Not provided"}
+
+STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
+### 📊 1. Overall CTR Score (Out of 100) & First-Glance Verdict
+- Give a realistic CTR Score (e.g., 78/100) and explain what a viewer notices in the first 0.5 seconds on a mobile screen.
+
+### 🎨 2. Visual Contrast, Colors & Mobile Readability Audit
+- Evaluate background vs. foreground separation, brightness, clutter, and how clear it looks at small mobile size.
+
+### 🔤 3. Text Overlay & Curiosity Gap Check
+- Analyze any text on the thumbnail (font size, word count, emotion) and how well it pairs with the video title without repeating words.
+
+### 😊 4. Face Expression, Emotion & Focal Point Analysis
+- Evaluate human faces, eye contact, expressions, or main object focus.
+
+### 🛠️ 5. Top 5 Exact Fixes to Double Your Clicks (CTR)
+- Give 5 concrete, easy-to-apply edits (exact color changes, text rewrites, crop/zoom adjustments).
+
+### 💡 6. 3 High-CTR Thumbnail Redesign Concepts
+- Describe 3 alternative high-converting thumbnail layouts with exact 3-word text suggestions.
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_multimodal_stream([thumb_prompt, image_part]):
+                    full_text += piece
+                    report_box.markdown(full_text)
+                thumb_status_slot.empty()
+                st.session_state.thumb_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", "Thumbnail-Checker", thumb_title.strip() or thumb_file.name)
+                st.rerun()
+            except Exception as e:
+                thumb_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.thumb_report:
+        st.success(ui["done"])
+        st.download_button(
+            ui["download"],
+            data=st.session_state.thumb_report,
+            file_name="TrendSutra_Thumbnail_Audit.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        st.markdown(st.session_state.thumb_report)
