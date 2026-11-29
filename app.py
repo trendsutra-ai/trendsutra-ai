@@ -1,7 +1,7 @@
 import streamlit as st
 from google import genai
 from google.genai import types
-from googleapiclienta.discovery import build
+from googleapiclient.discovery import build
 import re
 import os
 import base64
