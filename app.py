@@ -438,14 +438,37 @@ st.markdown("""
         min-height: 100vh !important;
     }
     .center-banner {
+        position: relative;
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 12px 18px;
+        padding: 14px 18px 12px 18px;
         border-radius: 12px;
         border: 2px solid #10b981;
         border-bottom: 4px solid #10b981;
         margin-bottom: 10px;
         text-align: center;
         color: #ffffff;
+    }
+    .home-corner-btn {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid #10b981;
+        color: #ecfdf5 !important;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .home-corner-btn:hover {
+        background: #10b981;
+        color: #0f172a !important;
     }
     .banner-title-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
     .banner-title-row h1 { margin: 0; font-size: 1.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.3px; }
@@ -530,6 +553,7 @@ def _bg_increment(user_id):
             pass
 
 def increment_free_used(user_id):
+    st.session_state["local_free_used"] = min(3, st.session_state.get("local_free_used", 0) + 1)
     if not SHEET_API or not user_id:
         return
     get_free_used_count.clear()
@@ -574,7 +598,15 @@ def verify_payment_id(pid, plan="1m"):
         pass
     return "ERROR"
 
-# --- 8. AUTO-RETURN FROM RAZORPAY ---
+# --- 8. HOME RESET & AUTO-RETURN FROM RAZORPAY ---
+if st.query_params.get("home", "") == "1":
+    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report"]:
+        st.session_state[r_key] = ""
+    try:
+        del st.query_params["home"]
+    except Exception:
+        st.query_params.clear()
+
 qp_pid = st.query_params.get("razorpay_payment_id", "")
 if qp_pid and not st.session_state.pro_unlocked:
     st_res = verify_payment_id(qp_pid, plan="1m")
@@ -715,13 +747,19 @@ with st.sidebar:
         index=0,
         label_visibility="visible"
     )
-    active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
+    if "Auto-Detect" in report_lang:
+        active_lang_for_ui = st.session_state.yt_detected_lang if st.session_state.yt_detected_lang else "Default"
+    else:
+        st.session_state.yt_detected_lang = ""
+        active_lang_for_ui = report_lang
     ui = get_ui(active_lang_for_ui)
     audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True)
 
     st.divider()
     st.markdown("### 💎 Pro Plans")
-    free_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    sheet_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    local_used = st.session_state.get("local_free_used", 0) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    free_used = min(3, max(sheet_used, local_used))
     free_left = max(0, 3 - free_used)
 
     if st.session_state.pro_unlocked:
@@ -778,6 +816,7 @@ logo_html = get_logo_html()
 
 st.markdown(f"""
 <div class="center-banner">
+    <a href="?home=1" target="_self" class="home-corner-btn">🏠 Home</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -1181,7 +1220,7 @@ with tab_script:
             st.error(ui["lock_err"])
         else:
             script_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else ("English" if "Auto-Detect" in report_lang else report_lang)
+            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
             script_prompt = f"""
 You are a warm, encouraging, expert human viral video scriptwriter ("సలహాదారు" / advisor).
 Write a complete, ready-to-record, high-retention viral script in **{target_l}** for **{script_platform}** with a **{script_tone}** tone, targeting a **{audience_scope}** audience.
@@ -1264,7 +1303,7 @@ with tab_thumb:
             st.error(ui["lock_err"])
         else:
             thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else ("English" if "Auto-Detect" in report_lang else report_lang)
+            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
             img_bytes = thumb_file.getvalue()
             mime_type = thumb_file.type or "image/png"
             image_part = types.Part.from_bytes(data=img_bytes, mime_type=mime_type)
@@ -1323,5 +1362,3 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
         thumb_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (thumb_title.strip() or (thumb_file.name if thumb_file else "thumb"))[:30])
         render_feedback_bar(f"thumb_{thumb_key}", f"Thumb:{thumb_title.strip() or (thumb_file.name if thumb_file else 'Image')}")
         st.markdown(st.session_state.thumb_report)
-
-
