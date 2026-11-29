@@ -10,6 +10,7 @@ import random
 import smtplib
 from email.mime.text import MIMEText
 from datetime import datetime
+import threading
 
 # --- 1. PAGE CONFIG ---
 page_icon = "logo.png" if os.path.exists("logo.png") else "📊"
@@ -494,15 +495,16 @@ try:
 except Exception:
     pass
 
-# --- 7. GOOGLE SHEET LIVE HELPERS (NO-CACHE) ---
+# --- 7. GOOGLE SHEET FAST HELPERS (CACHED + ASYNC) ---
+@st.cache_data(ttl=60, show_spinner=False)
 def get_free_used_count(user_id):
     if not SHEET_API or not user_id:
         return 0
     try:
         r = requests.get(
             SHEET_API,
-            params={"device": user_id, "_ts": str(datetime.utcnow().timestamp())},
-            timeout=8,
+            params={"device": user_id},
+            timeout=5,
             allow_redirects=True
         )
         if r.status_code == 200 and r.text.strip().isdigit():
@@ -511,15 +513,13 @@ def get_free_used_count(user_id):
         pass
     return 0
 
-def increment_free_used(user_id):
-    if not SHEET_API or not user_id:
-        return
+def _bg_increment(user_id):
     for _ in range(2):
         try:
             r = requests.get(
                 SHEET_API,
                 params={"device": user_id, "inc": "1", "_ts": str(datetime.utcnow().timestamp())},
-                timeout=8,
+                timeout=6,
                 allow_redirects=True
             )
             if r.status_code == 200:
@@ -527,18 +527,27 @@ def increment_free_used(user_id):
         except Exception:
             pass
 
-def log_usage_to_sheet(user_id, platform, url):
-    if not SHEET_API:
+def increment_free_used(user_id):
+    if not SHEET_API or not user_id:
         return
+    get_free_used_count.clear()
+    threading.Thread(target=_bg_increment, args=(user_id,), daemon=True).start()
+
+def _bg_log(user_id, platform, url):
     try:
         requests.get(
             SHEET_API,
             params={"log": "1", "device": user_id, "platform": platform, "url": url},
-            timeout=6,
+            timeout=5,
             allow_redirects=True
         )
     except Exception:
         pass
+
+def log_usage_to_sheet(user_id, platform, url):
+    if not SHEET_API:
+        return
+    threading.Thread(target=_bg_log, args=(user_id, platform, url), daemon=True).start()
 
 def verify_payment_id(pid, plan="1m"):
     pid = pid.strip()
@@ -644,27 +653,11 @@ def fetch_youtube_details(video_id):
 
 # --- 11. SINGLE-CALL UNIFIED GEMINI AI WITH 4-KEY SMART FAILOVER ---
 def get_best_models(client):
-    preferred = [
+    return [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-3.5-flash-lite"
+        "gemini-2.0-flash"
     ]
-    try:
-        avail = []
-        for m in client.models.list():
-            name = m.name.replace("models/", "")
-            if "flash" in name and "2.0" not in name and "1.5" not in name and "8b" not in name:
-                avail.append(name)
-        ordered = [p for p in preferred if p in avail]
-        for a in avail:
-            if a not in ordered:
-                ordered.append(a)
-        if ordered:
-            return ordered[:3]
-    except Exception:
-        pass
-    return preferred
 
 def clean_mentor_word(text):
     return text.replace("మెంటర్", "సలహాదారు").replace("స్ట్రాటజిస్ట్", "సలహాదారు")
@@ -744,7 +737,7 @@ with st.sidebar:
 
     st.divider()
     st.markdown("### 💎 Pro Plans")
-    free_used = get_free_used_count(st.session_state.verified_email) if st.session_state.verified_email else 0
+    free_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
     free_left = max(0, 3 - free_used)
 
     if st.session_state.pro_unlocked:
@@ -757,7 +750,13 @@ with st.sidebar:
     else:
         st.info(f"🎁 {ui['login_for_free']}")
 
-    st.markdown(f"• **1 Month:** ₹100 👉 [Pay ₹100]({RAZORPAY_1M})\n• **12 Months:** ₹1,000 👉 [Pay ₹1,000]({RAZORPAY_12M})")
+    st.markdown(
+        f"<div style='font-size:0.84rem; line-height:1.65; margin-bottom:4px;'>"
+        f"• <b>1 Month:</b> ₹100 👉 <a href='{RAZORPAY_1M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹100</a><br>"
+        f"• <b>12 Months:</b> ₹1,000 👉 <a href='{RAZORPAY_12M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹1,000</a>"
+        f"</div>",
+        unsafe_allow_html=True
+    )
     plan_choice = st.radio("Plan:", ["1M (₹100)", "12M (₹1,000)"], horizontal=True, label_visibility="collapsed")
     pay_input = st.text_input("Payment ID:", placeholder="Paste Payment ID (pay_...)", label_visibility="collapsed")
     if st.button("Unlock Pro 🔓", use_container_width=True):
@@ -782,12 +781,16 @@ with st.sidebar:
     st.divider()
     st.caption("📩 support@aiengtel.com | aiengtel.com")
 
-# --- 13. CENTERED HEADER WITH LOGO ---
-logo_html = ""
-if os.path.exists("logo.png"):
-    with open("logo.png", "rb") as lf:
-        b64_logo = base64.b64encode(lf.read()).decode()
-    logo_html = f'<img src="data:image/png;base64,{b64_logo}" style="height:44px; width:44px; border-radius:10px; object-fit:contain;" />'
+# --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
+@st.cache_data(show_spinner=False)
+def get_logo_html():
+    if os.path.exists("logo.png"):
+        with open("logo.png", "rb") as lf:
+            b64_logo = base64.b64encode(lf.read()).decode()
+        return f'<img src="data:image/png;base64,{b64_logo}" style="height:44px; width:44px; border-radius:10px; object-fit:contain;" />'
+    return ""
+
+logo_html = get_logo_html()
 
 st.markdown(f"""
 <div class="center-banner">
