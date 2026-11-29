@@ -1,7 +1,7 @@
 import streamlit as st
 from google import genai
 from google.genai import types
-from googleapiclient.discovery import build
+from googleapiclienta.discovery import build
 import re
 import os
 import base64
@@ -1154,17 +1154,17 @@ Use simple, natural, everyday spoken words (if writing in Telugu, NEVER use the 
 VIDEO TOPIC: {script_topic.strip()}
 
 STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
-### 🎯 1. 3 High-CTR Title & Thumbnail Text Ideas
-- Provide 3 curiosity-driven titles and bold 3-word thumbnail text overlays.
-
-### ⚡ 2. 3 Viral 5-Second Opening Hooks (Word-for-Word)
-- Write 3 different scroll-stopping opening hooks with camera/visual cues.
-
-### 🎬 3. Complete Continuous Story & Word-for-Word Script (Full Story First)
+### 🎬 1. Complete Continuous Story & Word-for-Word Script
 - Write the COMPLETE spoken story/script smoothly from beginning to end first (Hook -> Pain Point / Setup -> Core Story & Steps -> Climax / Key Takeaway -> Call-to-Action) without breaking mid-story with camera/production cues.
 
-### 🎥 4. Recording, Camera & Visual Directions (After Full Story)
-- After the complete story above, provide clear step-by-step recording & shooting directions: scene-by-scene camera framing/angles, voice tone & expressions, on-screen text popups, and B-roll shots.
+### 🎯 2. 3 High-CTR Title & Thumbnail Text Ideas
+- Provide 3 curiosity-driven titles and bold 3-word thumbnail text overlays.
+
+### ⚡ 3. 3 Viral 5-Second Opening Hooks (Word-for-Word)
+- Write 3 different scroll-stopping opening hooks with camera/visual cues.
+
+### 🎥 4. Recording, Camera & Visual Directions
+- Provide clear step-by-step recording & shooting directions for the script above: scene-by-scene camera framing/angles, voice tone & expressions, on-screen text popups, and B-roll shots.
 
 ### 🔁 5. Retention Triggers & Pattern Interrupts
 - List 3 specific moments in the script designed to stop viewers from swiping away.
@@ -1283,3 +1283,5 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
             use_container_width=True
         )
         st.markdown(st.session_state.thumb_report)
+
+
