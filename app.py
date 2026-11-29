@@ -33,7 +33,7 @@ SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" "
 
 RAZORPAY_1M = "https://rzp.io/rzp/yop8jYS"
 RAZORPAY_12M = "https://rzp.io/rzp/sjonGmqw"
-HOME_URL = "https://aiengtel.com"  # <- Home button link (change here if needed)
+HOME_URL = "https://trendsutra-ai.streamlit.app/"  # <- Home button link (change here if needed)
 
 TEMP_DOMAINS = {
     "mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com",
@@ -498,6 +498,8 @@ for key, default in [
     ("tt_report", ""),
     ("script_report", ""),
     ("thumb_report", ""),
+    ("ig_report_url", ""),
+    ("tt_report_url", ""),
     ("script_lang_used", ""),
     ("thumb_lang_used", "")
 ]:
@@ -1189,10 +1191,13 @@ Include:
                     full_text += piece
                     report_box.markdown(full_text)
                 ig_status_slot.empty()
+                report_box.empty()
                 st.session_state.ig_report = full_text
+                st.session_state.ig_report_url = ig_url.strip()
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", "Instagram", ig_url.strip())
+                st.rerun()
             except Exception as e:
                 ig_status_slot.empty()
                 st.error(str(e))
@@ -1206,6 +1211,8 @@ Include:
             mime="text/plain",
             use_container_width=True
         )
+        ig_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (st.session_state.ig_report_url or "reel")[-40:])
+        render_feedback_bar(f"ig_{ig_key}", f"IG:{st.session_state.ig_report_url or 'Reel'}")
         st.markdown(st.session_state.ig_report)
 
 with tab_tt:
@@ -1247,10 +1254,13 @@ Include:
                     full_text += piece
                     report_box.markdown(full_text)
                 tt_status_slot.empty()
+                report_box.empty()
                 st.session_state.tt_report = full_text
+                st.session_state.tt_report_url = tt_url.strip()
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", "TikTok", tt_url.strip())
+                st.rerun()
             except Exception as e:
                 tt_status_slot.empty()
                 st.error(str(e))
@@ -1264,6 +1274,8 @@ Include:
             mime="text/plain",
             use_container_width=True
         )
+        tt_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (st.session_state.tt_report_url or "video")[-40:])
+        render_feedback_bar(f"tt_{tt_key}", f"TT:{st.session_state.tt_report_url or 'Video'}")
         st.markdown(st.session_state.tt_report)
 
 with tab_script:
