@@ -515,7 +515,11 @@ def get_free_used_count(user_id):
         pass
     return 0
 
-def _bg_increment(user_id):
+def increment_free_used(user_id):
+    st.session_state["local_free_used"] = min(3, st.session_state.get("local_free_used", 0) + 1)
+    if not SHEET_API or not user_id:
+        return
+    get_free_used_count.clear()
     for _ in range(2):
         try:
             r = requests.get(
@@ -528,12 +532,6 @@ def _bg_increment(user_id):
                 return
         except Exception:
             pass
-
-def increment_free_used(user_id):
-    if not SHEET_API or not user_id:
-        return
-    get_free_used_count.clear()
-    threading.Thread(target=_bg_increment, args=(user_id,), daemon=True).start()
 
 def _bg_log(user_id, platform, url):
     try:
@@ -721,7 +719,9 @@ with st.sidebar:
 
     st.divider()
     st.markdown("### 💎 Pro Plans")
-    free_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    sheet_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    local_used = st.session_state.get("local_free_used", 0) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    free_used = min(3, max(sheet_used, local_used))
     free_left = max(0, 3 - free_used)
 
     if st.session_state.pro_unlocked:
@@ -763,7 +763,7 @@ with st.sidebar:
                 st.error("❌ Invalid Payment ID.")
 
     st.divider()
-    st.caption("📩 admin@aiengtel.com | aiengtel.com")
+    st.caption("📩 support@aiengtel.com | aiengtel.com")
 
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
@@ -775,6 +775,11 @@ def get_logo_html():
     return ""
 
 logo_html = get_logo_html()
+
+def go_home():
+    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report"]:
+        st.session_state[r_key] = ""
+    st.session_state["home_reset_nonce"] = st.session_state.get("home_reset_nonce", 0) + 1
 
 st.markdown(f"""
 <div class="center-banner">
@@ -829,12 +834,21 @@ if not st.session_state.verified_email and not st.session_state.pro_unlocked:
                     st.rerun()
                 else:
                     st.error(ui["otp_err"])
+    hc1, hc2 = st.columns([5, 1])
+    with hc2:
+        if st.button("🏠 Home", key="btn_go_home_guest", use_container_width=True):
+            go_home()
+            st.rerun()
 else:
-    uc1, uc2 = st.columns([5, 1])
+    uc1, uc2, uc3 = st.columns([4.2, 0.9, 0.9])
     with uc1:
         who = st.session_state.verified_email or st.session_state.pro_label
         st.caption(f"👤 Logged in as **{who}**  |  🎯 **{free_left}/3** {ui['free_left']}")
     with uc2:
+        if st.button("🏠 Home", key="btn_go_home", use_container_width=True):
+            go_home()
+            st.rerun()
+    with uc3:
         if st.session_state.verified_email and st.button("Logout", use_container_width=True):
             st.session_state.verified_email = ""
             st.session_state.pro_unlocked = False
