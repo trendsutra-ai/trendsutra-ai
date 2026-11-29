@@ -652,12 +652,35 @@ def fetch_youtube_details(video_id):
         return None
 
 # --- 11. SINGLE-CALL UNIFIED GEMINI AI WITH 4-KEY SMART FAILOVER ---
-def get_best_models(client):
-    return [
+@st.cache_data(ttl=3600, show_spinner=False)
+def discover_models_cached(api_key):
+    preferred = [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite",
-        "gemini-2.0-flash"
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite"
     ]
+    try:
+        c = genai.Client(api_key=api_key)
+        avail = []
+        for m in c.models.list():
+            name = m.name.replace("models/", "")
+            if "flash" in name and "2.0" not in name and "1.5" not in name and "8b" not in name:
+                avail.append(name)
+        ordered = [p for p in preferred if p in avail]
+        for a in avail:
+            if a not in ordered:
+                ordered.append(a)
+        if ordered:
+            return ordered[:4]
+    except Exception:
+        pass
+    return preferred
+
+def get_best_models(client):
+    key = GEMINI_KEYS[0] if GEMINI_KEYS else ""
+    return discover_models_cached(key)
 
 def clean_mentor_word(text):
     return text.replace("మెంటర్", "సలహాదారు").replace("స్ట్రాటజిస్ట్", "సలహాదారు")
