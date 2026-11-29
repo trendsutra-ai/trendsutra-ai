@@ -902,23 +902,23 @@ VIDEO DATA:
 
 STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target report language):
 ### 🎬 1. Video Story Recap & Creator Appreciation
-- Warmly retell the core story/message of this video based on its title, description, and comments so the creator feels you truly understood their work.
-- Genuinely praise the creator's effort, topic choice, and presentation strengths.
+- Expand the video's story in detail (around 220-300 words): break down the viewer's starting pain point, how the video unfolds step by step (setup, core demonstration/solution, key takeaway), and the real-life impact it creates so the creator feels you truly followed every beat of their video.
+- Genuinely appreciate the creator's effort, clarity, honesty, and connection with viewers.
 
 ### 💬 2. Real Audience Comments & Translation
-- Pick 4 to 5 real viewer comments from above, translate/present them naturally in the target report language with the viewer's name, explain audience sentiment, and give 3 ready-to-copy reply templates.
+- Pick 4 to 5 real viewer comments from above, translate/present them naturally in the target report language with the viewer's name, explain what viewers are feeling/asking, and give 3 ready-to-copy reply templates (including one for doubts/questions).
 
 ### 🔥 3. 3 Next Viral Video Ideas + 5-Second Opening Hooks
-- Give 3 fresh follow-up video ideas tailored to this channel, each with a word-for-word **5-second opening Hook** and a **Thumbnail idea**.
+- Give 3 practical, high-demand follow-up video ideas directly answering viewer needs, each with a word-for-word **5-second opening Hook**, **key points to cover**, and a **Thumbnail idea**.
 
 ### 🎯 4. Copy-Paste SEO Makeover (Titles, Description & 15 Tags)
-- Provide 3 clickable high-CTR title options, a 3-line SEO description hook, and 15 searchable tags.
+- Provide 3 clickable high-CTR title options, a ready-to-paste SEO description hook + key bullet summary, and 15 searchable tags.
 
 ### 💰 5. Monetization & Earning Blueprint
-- Explain 3 practical ways this channel can earn money (AdSense, Affiliate links, Brand deals).
+- Give concrete, actionable ways this specific creator can earn money (AdSense niche potential, relevant affiliate/tool/product recommendations, and practical sponsorship/brand pitch angles).
 
 ### 📅 6. 30-Day Step-by-Step Action Plan
-- Give a clear Week 1 to Week 4 checklist of simple actions to grow views and subscribers.
+- Give a clear Week 1 to Week 4 checklist of specific actions the creator can execute immediately to boost watch time, comments, and subscribers.
 """
                     yt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
                     report_box = st.empty()
