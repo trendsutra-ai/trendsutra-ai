@@ -698,7 +698,7 @@ def generate_multimodal_stream(contents):
                     response = client.models.generate_content_stream(
                         model=model_name,
                         contents=contents,
-                        config=types.GenerateContentConfig(temperature=0.75, max_output_tokens=8192)
+                        config=types.GenerateContentConfig(temperature=0.75, max_output_tokens=4096)
                     )
                     yielded = False
                     for chunk in response:
@@ -728,7 +728,7 @@ def generate_report_stream(prompt):
                     response = client.models.generate_content_stream(
                         model=model_name,
                         contents=prompt,
-                        config=types.GenerateContentConfig(temperature=0.80, max_output_tokens=8192)
+                        config=types.GenerateContentConfig(temperature=0.80, max_output_tokens=4096)
                     )
                     yielded = False
                     for chunk in response:
@@ -969,7 +969,8 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                             full_text += piece
                             report_box.markdown(full_text)
                         yt_status_slot.empty()
-                        st.session_state.yt_report = full_text
+                        stats_prefix = f"<!--STATS:{data['views']}|{data['likes']}|{data['comment_count']}-->\n"
+                        st.session_state.yt_report = stats_prefix + full_text
                         st.session_state.yt_vid_id = vid_id
                         m_lang = re.search(r"Detected Video Language:\s*([A-Za-z]+)", full_text)
                         if m_lang:
@@ -977,21 +978,39 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                         if not st.session_state.pro_unlocked:
                             increment_free_used(st.session_state.verified_email)
                         log_usage_to_sheet(st.session_state.verified_email or "PRO", "YouTube", yt_url.strip())
-                        st.rerun()
+                        k1, k2, k3 = st.columns(3)
+                        k1.metric("👁️ Views", f"{data['views']:,}")
+                        k2.metric("👍 Likes", f"{data['likes']:,}")
+                        k3.metric("💬 Comments", f"{data['comment_count']:,}")
+                        st.download_button(
+                            ui["download"],
+                            data=full_text,
+                            file_name=f"TrendSutra_Report_{vid_id}.txt",
+                            mime="text/plain",
+                            use_container_width=True,
+                            key="dl_yt_fresh"
+                        )
                     except Exception as e:
                         yt_status_slot.empty()
                         st.error(str(e))
 
     if st.session_state.yt_report:
         st.success(ui["done"])
+        m_stats = re.search(r"<!--STATS:(\d+)\|(\d+)\|(\d+)-->", st.session_state.yt_report)
+        if m_stats:
+            v_num, l_num, c_num = int(m_stats.group(1)), int(m_stats.group(2)), int(m_stats.group(3))
+            k1, k2, k3 = st.columns(3)
+            k1.metric("👁️ Views", f"{v_num:,}")
+            k2.metric("👍 Likes", f"{l_num:,}")
+            k3.metric("💬 Comments", f"{c_num:,}")
         st.download_button(
             ui["download"],
-            data=st.session_state.yt_report,
+            data=re.sub(r"<!--STATS:.*?-->\n?", "", st.session_state.yt_report),
             file_name=f"TrendSutra_Report_{st.session_state.yt_vid_id or 'YouTube'}.txt",
             mime="text/plain",
             use_container_width=True
         )
-        st.markdown(st.session_state.yt_report)
+        st.markdown(re.sub(r"<!--STATS:.*?-->\n?", "", st.session_state.yt_report))
 
 with tab_ig:
     ic1, ic2, ic3 = st.columns([3.4, 1.8, 1.8])
@@ -1033,7 +1052,6 @@ Include:
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", "Instagram", ig_url.strip())
-                st.rerun()
             except Exception as e:
                 ig_status_slot.empty()
                 st.error(str(e))
@@ -1089,7 +1107,6 @@ Include:
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", "TikTok", tt_url.strip())
-                st.rerun()
             except Exception as e:
                 tt_status_slot.empty()
                 st.error(str(e))
@@ -1175,7 +1192,6 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", f"Script-{script_platform}", script_topic.strip())
-                st.rerun()
             except Exception as e:
                 script_status_slot.empty()
                 st.error(str(e))
@@ -1258,7 +1274,6 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", "Thumbnail-Checker", thumb_title.strip() or thumb_file.name)
-                st.rerun()
             except Exception as e:
                 thumb_status_slot.empty()
                 st.error(str(e))
@@ -1273,3 +1288,26 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
             use_container_width=True
         )
         st.markdown(st.session_state.thumb_report)
+
+# --- 16. USER RATINGS & FEEDBACK ---
+st.divider()
+with st.expander("⭐ Rate TrendSutra AI & Share Feedback", expanded=False):
+    rc1, rc2, rc3 = st.columns([1.5, 3.5, 1.2])
+    with rc1:
+        rating_val = st.select_slider(
+            "Your Rating:",
+            options=["⭐ 1", "⭐⭐ 2", "⭐⭐⭐ 3", "⭐⭐⭐⭐ 4", "⭐⭐⭐⭐⭐ 5"],
+            value="⭐⭐⭐⭐⭐ 5",
+            label_visibility="collapsed"
+        )
+    with rc2:
+        rating_note = st.text_input(
+            "Feedback",
+            placeholder="Optional feedback or suggestion...",
+            label_visibility="collapsed"
+        )
+    with rc3:
+        if st.button("Submit Rating ✅", use_container_width=True):
+            r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
+            log_usage_to_sheet(r_user, f"Rating-{rating_val}", rating_note.strip() or "No comment")
+            st.success("🙏 ధన్యవాదాలు! మీ రేటింగ్ సేవ్ అయింది.")
