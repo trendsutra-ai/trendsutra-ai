@@ -147,8 +147,8 @@ UI_STRINGS = {
     "Kannada": {
         "email_ph": "ನಿಮ್ಮ Email ID ನಮೂದಿಸಿ...",
         "send_otp": "OTP ಕಳುಹಿಸಿ 📩",
-        "otp_sent": "ಗೆ 6-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
-        "otp_ph": "6-ಅಂಕಿಯ OTP",
+        "otp_sent": "ಗೆ 4-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
+        "otp_ph": "4-ಅಂಕಿಯ OTP",
         "verify_btn": "OTP ದೃಢೀಕರಿಸಿ ✅",
         "otp_err": "❌ ತಪ್ಪಾದ OTP! ದಯವಿಟ್ಟು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.",
         "invalid_email": "❌ ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.",
@@ -171,8 +171,8 @@ UI_STRINGS = {
     "Malayalam": {
         "email_ph": "നിങ്ങളുടെ Email ID നൽകുക...",
         "send_otp": "OTP അയയ്ക്കുക 📩",
-        "otp_sent": "ലേക്ക് 6-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
-        "otp_ph": "6-അക്ക OTP",
+        "otp_sent": "ലേക്ക് 4-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
+        "otp_ph": "4-അക്ക OTP",
         "verify_btn": "OTP സ്ഥിരീകരിക്കുക ✅",
         "otp_err": "❌ തെറ്റായ OTP! വീണ്ടും പരിശോധിക്കുക.",
         "invalid_email": "❌ ശരിയായ Email ID നൽകുക.",
@@ -243,8 +243,8 @@ UI_STRINGS = {
     "Gujarati": {
         "email_ph": "તમારું Email ID દાખલ કરો...",
         "send_otp": "OTP મોકલો 📩",
-        "otp_sent": "પર 6-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
-        "otp_ph": "6-અંકનો OTP",
+        "otp_sent": "પર 4-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
+        "otp_ph": "4-અંકનો OTP",
         "verify_btn": "OTP ચકાસો ✅",
         "otp_err": "❌ ખોટો OTP! કૃપા કરીને ફરી તપાસો.",
         "invalid_email": "❌ સાચું Email ID દાખલ કરો.",
@@ -267,8 +267,8 @@ UI_STRINGS = {
     "Punjabi": {
         "email_ph": "ਆਪਣਾ Email ID ਦਰਜ ਕਰੋ...",
         "send_otp": "OTP ਭੇਜੋ 📩",
-        "otp_sent": "ਤੇ 6-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
-        "otp_ph": "6-ਅੰਕਾਂ ਦਾ OTP",
+        "otp_sent": "ਤੇ 4-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
+        "otp_ph": "4-ਅੰਕਾਂ ਦਾ OTP",
         "verify_btn": "OTP ਪੁਸ਼ਟੀ ਕਰੋ ✅",
         "otp_err": "❌ ਗਲਤ OTP! ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਚੈੱਕ ਕਰੋ।",
         "invalid_email": "❌ ਸਹੀ Email ID ਦਰਜ ਕਰੋ।",
@@ -291,8 +291,8 @@ UI_STRINGS = {
     "Odia": {
         "email_ph": "ଆପଣଙ୍କ Email ID ଦିଅନ୍ତୁ...",
         "send_otp": "OTP ପଠାନ୍ତୁ 📩",
-        "otp_sent": "କୁ 6-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
-        "otp_ph": "6-ଅଙ୍କ OTP",
+        "otp_sent": "କୁ 4-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+        "otp_ph": "4-ଅଙ୍କ OTP",
         "verify_btn": "OTP ଯାଞ୍ଚ କରନ୍ତୁ ✅",
         "otp_err": "❌ ଭୁଲ୍ OTP! ଦୟାକରି ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ।",
         "invalid_email": "❌ ସଠିକ୍ Email ID ଦିଅନ୍ତୁ।",
@@ -411,6 +411,8 @@ UI_STRINGS = {
 }
 
 def get_ui(lang_choice):
+    if "Hinglish" in lang_choice:
+        return UI_STRINGS["Hindi"]
     if "Telugu" in lang_choice or "Tenglish" in lang_choice:
         return UI_STRINGS["Telugu"]
     for key in ["Hindi", "Tamil", "Kannada", "Malayalam", "Marathi", "Bengali", "Gujarati", "Punjabi", "Odia", "Assamese", "Urdu", "Bhojpuri"]:
@@ -438,37 +440,14 @@ st.markdown("""
         min-height: 100vh !important;
     }
     .center-banner {
-        position: relative;
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 14px 18px 12px 18px;
+        padding: 12px 18px;
         border-radius: 12px;
         border: 2px solid #10b981;
         border-bottom: 4px solid #10b981;
         margin-bottom: 10px;
         text-align: center;
         color: #ffffff;
-    }
-    .home-corner-btn {
-        position: absolute;
-        top: 10px;
-        left: 12px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid #10b981;
-        color: #ecfdf5 !important;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 8px;
-        text-decoration: none !important;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .home-corner-btn:hover {
-        background: #10b981;
-        color: #0f172a !important;
     }
     .banner-title-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
     .banner-title-row h1 { margin: 0; font-size: 1.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.3px; }
@@ -506,7 +485,9 @@ for key, default in [
     ("ig_report", ""),
     ("tt_report", ""),
     ("script_report", ""),
-    ("thumb_report", "")
+    ("thumb_report", ""),
+    ("script_lang_used", ""),
+    ("thumb_lang_used", "")
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -553,7 +534,6 @@ def _bg_increment(user_id):
             pass
 
 def increment_free_used(user_id):
-    st.session_state["local_free_used"] = min(3, st.session_state.get("local_free_used", 0) + 1)
     if not SHEET_API or not user_id:
         return
     get_free_used_count.clear()
@@ -598,15 +578,7 @@ def verify_payment_id(pid, plan="1m"):
         pass
     return "ERROR"
 
-# --- 8. HOME RESET & AUTO-RETURN FROM RAZORPAY ---
-if st.query_params.get("home", "") == "1":
-    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report"]:
-        st.session_state[r_key] = ""
-    try:
-        del st.query_params["home"]
-    except Exception:
-        st.query_params.clear()
-
+# --- 8. AUTO-RETURN FROM RAZORPAY ---
 qp_pid = st.query_params.get("razorpay_payment_id", "")
 if qp_pid and not st.session_state.pro_unlocked:
     st_res = verify_payment_id(qp_pid, plan="1m")
@@ -685,6 +657,78 @@ def fetch_youtube_details(video_id):
     except Exception:
         return None
 
+# --- 10b. LANGUAGE DETECTION HELPERS (FREE, INSTANT - NO AI CALL) ---
+LANG_CODE_MAP = {
+    "te": "Telugu", "hi": "Hindi", "ta": "Tamil", "kn": "Kannada", "ml": "Malayalam",
+    "mr": "Marathi", "bn": "Bengali", "gu": "Gujarati", "pa": "Punjabi", "or": "Odia",
+    "od": "Odia", "as": "Assamese", "ur": "Urdu", "ne": "Nepali", "sa": "Sanskrit",
+    "sd": "Sindhi", "en": "English", "bho": "Bhojpuri", "mai": "Maithili",
+    "kok": "Konkani", "ks": "Kashmiri", "doi": "Dogri", "sat": "Santali",
+    "mni": "Manipuri", "brx": "Bodo"
+}
+SCRIPT_RANGES = [
+    ("Telugu", 0x0C00, 0x0C7F),
+    ("Tamil", 0x0B80, 0x0BFF),
+    ("Kannada", 0x0C80, 0x0CFF),
+    ("Malayalam", 0x0D00, 0x0D7F),
+    ("Bengali", 0x0980, 0x09FF),
+    ("Gujarati", 0x0A80, 0x0AFF),
+    ("Punjabi", 0x0A00, 0x0A7F),
+    ("Odia", 0x0B00, 0x0B7F),
+    ("Hindi", 0x0900, 0x097F),
+    ("Urdu", 0x0600, 0x06FF),
+]
+AUTO_FALLBACK_TOPIC = "the same language as the video topic text given below (use English if unclear)"
+AUTO_FALLBACK_THUMB = "the same language as the video title or the text written on the thumbnail (use English if unclear)"
+
+def lang_from_code(code):
+    if not code:
+        return ""
+    base = str(code).lower().replace("_", "-").split("-")[0]
+    return LANG_CODE_MAP.get(base, "")
+
+def detect_language_from_text(text):
+    counts = {}
+    for ch in text or "":
+        o = ord(ch)
+        for name, lo, hi in SCRIPT_RANGES:
+            if lo <= o <= hi:
+                counts[name] = counts.get(name, 0) + 1
+                break
+    if not counts:
+        return ""
+    name, n = max(counts.items(), key=lambda kv: kv[1])
+    return name if n >= 3 else ""
+
+def detect_video_language(data):
+    """Quick guess from YouTube audio tag first, then script of title/description/comments."""
+    if not data:
+        return ""
+    by_tag = lang_from_code(data.get("audio_lang", ""))
+    if by_tag and by_tag != "English":
+        return by_tag
+    blob = " ".join([data.get("title", ""), data.get("description", ""), " ".join(data.get("comments", []))])
+    return detect_language_from_text(blob) or by_tag
+
+def language_from_link(link):
+    """Returns (language, title) for an optional YouTube link. Empty strings if not usable."""
+    link = (link or "").strip()
+    if not link:
+        return "", ""
+    vid = extract_youtube_id(link)
+    if not vid:
+        return "", ""
+    d = fetch_youtube_details(vid)
+    if not d:
+        return "", ""
+    return detect_video_language(d), d.get("title", "")
+
+def resolve_target_language(selected_lang, link_lang="", text_hint="", fallback_lang="", fallback_phrase=AUTO_FALLBACK_TOPIC):
+    """Manual selection always wins. In Auto-Detect: video link -> script of typed text -> last analysed video -> phrase."""
+    if "Auto-Detect" not in selected_lang:
+        return selected_lang
+    return link_lang or detect_language_from_text(text_hint) or fallback_lang or fallback_phrase
+
 # --- 11. SINGLE-CALL UNIFIED GEMINI AI WITH 4-KEY SMART FAILOVER ---
 def get_best_models(client):
     return [
@@ -747,19 +791,13 @@ with st.sidebar:
         index=0,
         label_visibility="visible"
     )
-    if "Auto-Detect" in report_lang:
-        active_lang_for_ui = st.session_state.yt_detected_lang if st.session_state.yt_detected_lang else "Default"
-    else:
-        st.session_state.yt_detected_lang = ""
-        active_lang_for_ui = report_lang
+    active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
     ui = get_ui(active_lang_for_ui)
     audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True)
 
     st.divider()
     st.markdown("### 💎 Pro Plans")
-    sheet_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
-    local_used = st.session_state.get("local_free_used", 0) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
-    free_used = min(3, max(sheet_used, local_used))
+    free_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
     free_left = max(0, 3 - free_used)
 
     if st.session_state.pro_unlocked:
@@ -816,7 +854,6 @@ logo_html = get_logo_html()
 
 st.markdown(f"""
 <div class="center-banner">
-    <a href="?home=1" target="_self" class="home-corner-btn">🏠 Home</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -961,6 +998,10 @@ with tab_yt:
                         else f"Start the very first line with: **🌐 Report Language: {report_lang}** and write the ENTIRE 6-section report in **{report_lang}**!"
                     )
 
+                    pre_lang = detect_video_language(data)
+                    if "Auto-Detect" in report_lang and pre_lang:
+                        lang_instruction += f" (A quick audio-tag/script check suggests the video language is likely: {pre_lang}. Confirm it from the video data below before deciding.)"
+
                     prompt = f"""
 You are a warm, encouraging, expert human social media growth advisor ("సలహాదారు" / advisor).
 {lang_instruction}
@@ -1010,9 +1051,8 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                         st.session_state.yt_report = stats_prefix + full_text
                         st.session_state.yt_vid_id = vid_id
                         if "Auto-Detect" in report_lang:
-                            m_lang = re.search(r"Detected Video Language:\s*([A-Za-z]+)", full_text)
-                            if m_lang:
-                                st.session_state.yt_detected_lang = m_lang.group(1)
+                            m_lang = re.search(r"Detected Video Language:\s*\**\s*([A-Za-z]+)", full_text)
+                            st.session_state.yt_detected_lang = m_lang.group(1) if m_lang else pre_lang
                         st.session_state["yt_last_logged_rate"] = ""
                         st.session_state["yt_last_logged_fb"] = ""
                         if not st.session_state.pro_unlocked:
@@ -1092,7 +1132,7 @@ with tab_ig:
             st.error(ui["lock_err"])
         else:
             ig_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "Hindi or English (or detected regional language from link context)" if "Auto-Detect" in report_lang else report_lang
+            target_l = (st.session_state.yt_detected_lang or "Hindi or English (or detected regional language from link context)") if "Auto-Detect" in report_lang else report_lang
             ig_prompt = f"""
 You are a warm, encouraging human Instagram Reels growth advisor ("సలహాదారు" / advisor).
 Write a detailed 6-section Instagram Reels growth audit (1,000+ words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
@@ -1147,7 +1187,7 @@ with tab_tt:
             st.error(ui["lock_err"])
         else:
             tt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "English (or detected regional language from link context)" if "Auto-Detect" in report_lang else report_lang
+            target_l = (st.session_state.yt_detected_lang or "English (or detected regional language from link context)") if "Auto-Detect" in report_lang else report_lang
             tt_prompt = f"""
 You are a warm, encouraging human TikTok growth advisor ("సలహాదారు" / advisor).
 Write a detailed 6-section TikTok growth audit (1,000+ words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
@@ -1207,6 +1247,13 @@ with tab_script:
             label_visibility="collapsed"
         )
 
+    script_link = st.text_input(
+        "Reference YouTube Link (Optional)",
+        placeholder="🔗 Optional: paste a YouTube link - script language auto-follows that video (Auto-Detect mode)...",
+        key="script_ref_link",
+        label_visibility="collapsed"
+    )
+
     sb1, sb2 = st.columns([1.8, 3.2])
     with sb1:
         run_script = st.button("✍️ Generate Viral Script", key="btn_script", type="primary", use_container_width=True)
@@ -1220,13 +1267,18 @@ with tab_script:
             st.error(ui["lock_err"])
         else:
             script_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
+            link_lang, link_title = language_from_link(script_link)
+            target_l = resolve_target_language(
+                report_lang, link_lang, script_topic, st.session_state.yt_detected_lang, AUTO_FALLBACK_TOPIC
+            )
+            st.session_state.script_lang_used = target_l
             script_prompt = f"""
 You are a warm, encouraging, expert human viral video scriptwriter ("సలహాదారు" / advisor).
 Write a complete, ready-to-record, high-retention viral script in **{target_l}** for **{script_platform}** with a **{script_tone}** tone, targeting a **{audience_scope}** audience.
 Use simple, natural, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
 
 VIDEO TOPIC: {script_topic.strip()}
+{("REFERENCE VIDEO TITLE (for context/style): " + link_title) if link_title else ""}
 
 STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
 ### 🎬 1. Complete Continuous Story & Word-for-Word Script
@@ -1266,6 +1318,8 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
 
     if st.session_state.script_report:
         st.success(ui["done"])
+        if st.session_state.script_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.script_lang_used}")
         st.download_button(
             ui["download"],
             data=st.session_state.script_report,
@@ -1290,6 +1344,12 @@ with tab_thumb:
             "Video Title (Optional)",
             placeholder="Enter Video Title to check Title + Thumbnail synergy..."
         )
+        thumb_link = st.text_input(
+            "Reference YouTube Link (Optional)",
+            placeholder="🔗 Optional: YouTube link - audit language auto-follows that video...",
+            key="thumb_ref_link",
+            label_visibility="collapsed"
+        )
         run_thumb = st.button("🖼️ Check Thumbnail CTR & Score", key="btn_thumb", type="primary", use_container_width=True)
         thumb_status_slot = st.empty()
 
@@ -1303,7 +1363,12 @@ with tab_thumb:
             st.error(ui["lock_err"])
         else:
             thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
+            link_lang, link_title = language_from_link(thumb_link)
+            effective_title = thumb_title.strip() or link_title
+            target_l = resolve_target_language(
+                report_lang, link_lang, effective_title, st.session_state.yt_detected_lang, AUTO_FALLBACK_THUMB
+            )
+            st.session_state.thumb_lang_used = target_l
             img_bytes = thumb_file.getvalue()
             mime_type = thumb_file.type or "image/png"
             image_part = types.Part.from_bytes(data=img_bytes, mime_type=mime_type)
@@ -1312,7 +1377,7 @@ with tab_thumb:
 You are a warm, encouraging, expert YouTube & Social Media CTR & Thumbnail design advisor ("సలహాదారు" / advisor).
 Analyze this uploaded thumbnail image in detail and write a clear, actionable audit report in **{target_l}** for a **{audience_scope}** audience.
 Use simple, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
-Video Title Context: {thumb_title.strip() if thumb_title.strip() else "Not provided"}
+Video Title Context: {effective_title if effective_title else "Not provided"}
 
 STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
 ### 📊 1. Overall CTR Score (Out of 100) & First-Glance Verdict
@@ -1352,6 +1417,8 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
 
     if st.session_state.thumb_report:
         st.success(ui["done"])
+        if st.session_state.thumb_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.thumb_lang_used}")
         st.download_button(
             ui["download"],
             data=st.session_state.thumb_report,
@@ -1362,3 +1429,5 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
         thumb_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (thumb_title.strip() or (thumb_file.name if thumb_file else "thumb"))[:30])
         render_feedback_bar(f"thumb_{thumb_key}", f"Thumb:{thumb_title.strip() or (thumb_file.name if thumb_file else 'Image')}")
         st.markdown(st.session_state.thumb_report)
+
+
