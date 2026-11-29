@@ -763,7 +763,7 @@ with st.sidebar:
                 st.error("❌ Invalid Payment ID.")
 
     st.divider()
-    st.caption("📩 admin@aiengtel.com | aiengtel.com")
+    st.caption("📩 support@aiengtel.com | aiengtel.com")
 
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
@@ -844,6 +844,42 @@ else:
             except Exception:
                 pass
             st.rerun()
+
+
+def render_feedback_bar(section_key, target_label):
+    r_col, f_col1, f_col2 = st.columns([1.3, 2.5, 1.2])
+    rate_state_key = f"last_logged_rate_{section_key}"
+    fb_state_key = f"last_logged_fb_{section_key}"
+    with r_col:
+        q_rate = st.selectbox(
+            "Quick Rate",
+            ["⭐ Rate Report", "⭐⭐⭐⭐⭐ 5", "⭐⭐⭐⭐ 4", "⭐⭐⭐ 3", "⭐⭐ 2", "⭐ 1"],
+            label_visibility="collapsed",
+            key=f"quick_rate_{section_key}"
+        )
+        rate_sig = f"{section_key}:{q_rate}"
+        if q_rate != "⭐ Rate Report" and st.session_state.get(rate_state_key) != rate_sig:
+            st.session_state[rate_state_key] = rate_sig
+            r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
+            log_usage_to_sheet(r_user, f"Rating-{q_rate}", f"{target_label}")
+            st.toast("🙏 Thanks for your rating!")
+    with f_col1:
+        top_fb = st.text_input(
+            "Top Feedback",
+            placeholder="💬 Quick feedback or suggestion...",
+            label_visibility="collapsed",
+            key=f"top_feedback_{section_key}"
+        )
+    with f_col2:
+        if st.button("Send Feedback ✉️", key=f"btn_top_fb_{section_key}", use_container_width=True):
+            fb_text = top_fb.strip() or "No text"
+            fb_sig = f"{section_key}:{q_rate}:{fb_text}"
+            if st.session_state.get(fb_state_key) != fb_sig:
+                st.session_state[fb_state_key] = fb_sig
+                r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
+                rate_tag = q_rate if q_rate != "⭐ Rate Report" else "Feedback"
+                log_usage_to_sheet(r_user, f"{rate_tag}-FB", f"{target_label}: {fb_text}")
+                st.toast("🙏 Feedback sent!")
 
 # --- 15. MAIN WORKSPACE ---
 tab_yt, tab_ig, tab_tt, tab_script, tab_thumb = st.tabs([
@@ -1198,6 +1234,8 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
             mime="text/plain",
             use_container_width=True
         )
+        script_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (script_topic.strip() or "script")[:30])
+        render_feedback_bar(f"script_{script_key}", f"Script:{script_topic.strip() or 'Topic'}")
         st.markdown(st.session_state.script_report)
 
 with tab_thumb:
@@ -1282,6 +1320,8 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
             mime="text/plain",
             use_container_width=True
         )
+        thumb_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (thumb_title.strip() or (thumb_file.name if thumb_file else "thumb"))[:30])
+        render_feedback_bar(f"thumb_{thumb_key}", f"Thumb:{thumb_title.strip() or (thumb_file.name if thumb_file else 'Image')}")
         st.markdown(st.session_state.thumb_report)
 
 
