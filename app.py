@@ -835,12 +835,12 @@ with st.sidebar:
 
     st.markdown(
         f"<div style='font-size:0.84rem; line-height:1.65; margin-bottom:4px;'>"
-        f"• <b>1 Month:</b> ₹100 👉 <a href='{RAZORPAY_1M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹100</a><br>"
-        f"• <b>12 Months:</b> ₹1,000 👉 <a href='{RAZORPAY_12M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹1,000</a>"
+        f"• <b>1 Month:</b> ₹99 👉 <a href='{RAZORPAY_1M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹100</a><br>"
+        f"• <b>12 Months:</b> ₹999 👉 <a href='{RAZORPAY_12M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹1,000</a>"
         f"</div>",
         unsafe_allow_html=True
     )
-    plan_choice = st.radio("Plan:", ["1M (₹100)", "12M (₹1,000)"], horizontal=True, label_visibility="collapsed")
+    plan_choice = st.radio("Plan:", ["1M (₹99)", "12M (₹999)"], horizontal=True, label_visibility="collapsed")
     pay_input = st.text_input("Payment ID:", placeholder="Paste Payment ID (pay_...)", label_visibility="collapsed")
     if st.button("Unlock Pro 🔓", use_container_width=True):
         if pay_input.strip():
