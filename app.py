@@ -438,14 +438,37 @@ st.markdown("""
         min-height: 100vh !important;
     }
     .center-banner {
+        position: relative;
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 12px 18px;
+        padding: 14px 18px 12px 18px;
         border-radius: 12px;
         border: 2px solid #10b981;
         border-bottom: 4px solid #10b981;
         margin-bottom: 10px;
         text-align: center;
         color: #ffffff;
+    }
+    .home-corner-btn {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid #10b981;
+        color: #ecfdf5 !important;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .home-corner-btn:hover {
+        background: #10b981;
+        color: #0f172a !important;
     }
     .banner-title-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
     .banner-title-row h1 { margin: 0; font-size: 1.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.3px; }
@@ -572,7 +595,16 @@ def verify_payment_id(pid, plan="1m"):
         pass
     return "ERROR"
 
-# --- 8. AUTO-RETURN FROM RAZORPAY ---
+# --- 8. AUTO-RETURN FROM RAZORPAY & HOME LINK ---
+if st.query_params.get("home", "") == "1":
+    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report"]:
+        st.session_state[r_key] = ""
+    st.session_state["home_reset_nonce"] = st.session_state.get("home_reset_nonce", 0) + 1
+    try:
+        del st.query_params["home"]
+    except Exception:
+        st.query_params.clear()
+
 qp_pid = st.query_params.get("razorpay_payment_id", "")
 if qp_pid and not st.session_state.pro_unlocked:
     st_res = verify_payment_id(qp_pid, plan="1m")
@@ -763,7 +795,7 @@ with st.sidebar:
                 st.error("❌ Invalid Payment ID.")
 
     st.divider()
-    st.caption("📩 support@aiengtel.com | aiengtel.com")
+    st.caption("📩 admin@aiengtel.com | aiengtel.com")
 
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
@@ -783,6 +815,7 @@ def go_home():
 
 st.markdown(f"""
 <div class="center-banner">
+    <a href="?home=1" target="_self" class="home-corner-btn">🏠 Home</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -834,21 +867,13 @@ if not st.session_state.verified_email and not st.session_state.pro_unlocked:
                     st.rerun()
                 else:
                     st.error(ui["otp_err"])
-    hc1, hc2 = st.columns([5, 1])
-    with hc2:
-        if st.button("🏠 Home", key="btn_go_home_guest", use_container_width=True):
-            go_home()
-            st.rerun()
+
 else:
-    uc1, uc2, uc3 = st.columns([4.2, 0.9, 0.9])
+    uc1, uc2 = st.columns([5, 1])
     with uc1:
         who = st.session_state.verified_email or st.session_state.pro_label
         st.caption(f"👤 Logged in as **{who}**  |  🎯 **{free_left}/3** {ui['free_left']}")
     with uc2:
-        if st.button("🏠 Home", key="btn_go_home", use_container_width=True):
-            go_home()
-            st.rerun()
-    with uc3:
         if st.session_state.verified_email and st.button("Logout", use_container_width=True):
             st.session_state.verified_email = ""
             st.session_state.pro_unlocked = False
