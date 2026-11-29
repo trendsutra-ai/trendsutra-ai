@@ -1159,14 +1159,16 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
 ### ⚡ 2. 3 Viral 5-Second Opening Hooks (Word-for-Word)
 - Write 3 different scroll-stopping opening hooks with camera/visual cues.
 
-### 🎬 3. Complete Word-for-Word Video Script (With Visual & B-Roll Cues)
-- Write the full spoken script broken into clear scenes/timestamps ([0:00-0:05 Hook], [0:05-0:20 Setup], [Main Value / Story], [Climax / Twist], [Call-to-Action]).
-- Include exact camera expressions, on-screen text popups, and B-roll suggestions in brackets.
+### 🎬 3. Complete Continuous Story & Word-for-Word Script (Full Story First)
+- Write the COMPLETE spoken story/script smoothly from beginning to end first (Hook -> Pain Point / Setup -> Core Story & Steps -> Climax / Key Takeaway -> Call-to-Action) without breaking mid-story with camera/production cues.
 
-### 🔁 4. Retention Triggers & Pattern Interrupts
+### 🎥 4. Recording, Camera & Visual Directions (After Full Story)
+- After the complete story above, provide clear step-by-step recording & shooting directions: scene-by-scene camera framing/angles, voice tone & expressions, on-screen text popups, and B-roll shots.
+
+### 🔁 5. Retention Triggers & Pattern Interrupts
 - List 3 specific moments in the script designed to stop viewers from swiping away.
 
-### 📢 5. Caption, Description & 15 Viral Tags/Hashtags
+### 📢 6. Caption, Description & 15 Viral Tags/Hashtags
 - Provide a ready-to-paste caption/description and 15 searchable tags.
 """
             report_box = st.empty()
@@ -1176,10 +1178,12 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
                     full_text += piece
                     report_box.markdown(full_text)
                 script_status_slot.empty()
+                report_box.empty()
                 st.session_state.script_report = full_text
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", f"Script-{script_platform}", script_topic.strip())
+                st.rerun()
             except Exception as e:
                 script_status_slot.empty()
                 st.error(str(e))
@@ -1258,10 +1262,12 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
                     full_text += piece
                     report_box.markdown(full_text)
                 thumb_status_slot.empty()
+                report_box.empty()
                 st.session_state.thumb_report = full_text
                 if not st.session_state.pro_unlocked:
                     increment_free_used(st.session_state.verified_email)
                 log_usage_to_sheet(st.session_state.verified_email or "PRO", "Thumbnail-Checker", thumb_title.strip() or thumb_file.name)
+                st.rerun()
             except Exception as e:
                 thumb_status_slot.empty()
                 st.error(str(e))
