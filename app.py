@@ -75,8 +75,8 @@ UI_STRINGS = {
     "Telugu": {
         "email_ph": "మీ Email ID ఎంటర్ చేయండి...",
         "send_otp": "OTP పంపండి 📩",
-        "otp_sent": "కి 6-అంకెల OTP పంపబడింది! ఇన్‌బాక్స్ / Spam చెక్ చేయండి.",
-        "otp_ph": "6-అంకెల OTP",
+        "otp_sent": "కి 4-అంకెల OTP పంపబడింది! ఇన్‌బాక్స్ / Spam చెక్ చేయండి.",
+        "otp_ph": "4-అంకెల OTP",
         "verify_btn": "OTP నిర్ధారించండి ✅",
         "otp_err": "❌ తప్పు OTP! దయచేసి మళ్ళీ చెక్ చేయండి.",
         "invalid_email": "❌ సరైన Email ID ఎంటర్ చేయండి.",
@@ -99,8 +99,8 @@ UI_STRINGS = {
     "Hindi": {
         "email_ph": "अपना Email ID दर्ज करें...",
         "send_otp": "OTP भेजें 📩",
-        "otp_sent": "पर 6-अंकों का OTP भेजा गया है! इनबॉक्स / स्पैम देखें।",
-        "otp_ph": "6-अंकों का OTP",
+        "otp_sent": "पर 4-अंकों का OTP भेजा गया है! इनबॉक्स / स्पैम देखें।",
+        "otp_ph": "4-अंकों का OTP",
         "verify_btn": "OTP सत्यापित करें ✅",
         "otp_err": "❌ गलत OTP! कृपया पुनः जांचें।",
         "invalid_email": "❌ सही Email ID दर्ज करें।",
@@ -123,8 +123,8 @@ UI_STRINGS = {
     "Tamil": {
         "email_ph": "உங்கள் Email ID ஐ உள்ளிடவும்...",
         "send_otp": "OTP அனுப்பு 📩",
-        "otp_sent": "க்கு 6-இலக்க OTP அனுப்பப்பட்டுள்ளது! Inbox / Spam பார்க்கவும்.",
-        "otp_ph": "6-இலக்க OTP",
+        "otp_sent": "க்கு 4-இலக்க OTP அனுப்பப்பட்டுள்ளது! Inbox / Spam பார்க்கவும்.",
+        "otp_ph": "4-இலக்க OTP",
         "verify_btn": "OTP சரிபார் ✅",
         "otp_err": "❌ தவறான OTP! மீண்டும் சரிபார்க்கவும்.",
         "invalid_email": "❌ சரியான Email ID ஐ உள்ளிடவும்.",
@@ -147,8 +147,8 @@ UI_STRINGS = {
     "Kannada": {
         "email_ph": "ನಿಮ್ಮ Email ID ನಮೂದಿಸಿ...",
         "send_otp": "OTP ಕಳುಹಿಸಿ 📩",
-        "otp_sent": "ಗೆ 6-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
-        "otp_ph": "6-ಅಂಕಿಯ OTP",
+        "otp_sent": "ಗೆ 4-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
+        "otp_ph": "4-ಅಂಕಿಯ OTP",
         "verify_btn": "OTP ದೃಢೀಕರಿಸಿ ✅",
         "otp_err": "❌ ತಪ್ಪಾದ OTP! ದಯವಿಟ್ಟು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.",
         "invalid_email": "❌ ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.",
@@ -171,8 +171,8 @@ UI_STRINGS = {
     "Malayalam": {
         "email_ph": "നിങ്ങളുടെ Email ID നൽകുക...",
         "send_otp": "OTP അയയ്ക്കുക 📩",
-        "otp_sent": "ലേക്ക് 6-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
-        "otp_ph": "6-അക്ക OTP",
+        "otp_sent": "ലേക്ക് 4-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
+        "otp_ph": "4-അക്ക OTP",
         "verify_btn": "OTP സ്ഥിരീകരിക്കുക ✅",
         "otp_err": "❌ തെറ്റായ OTP! വീണ്ടും പരിശോധിക്കുക.",
         "invalid_email": "❌ ശരിയായ Email ID നൽകുക.",
@@ -195,8 +195,8 @@ UI_STRINGS = {
     "Marathi": {
         "email_ph": "तुमचा Email ID टाका...",
         "send_otp": "OTP पाठवा 📩",
-        "otp_sent": "वर 6-अंकी OTP पाठवला आहे! इनबॉक्स / स्पॅम तपासा.",
-        "otp_ph": "6-अंकी OTP",
+        "otp_sent": "वर 4-अंकी OTP पाठवला आहे! इनबॉक्स / स्पॅम तपासा.",
+        "otp_ph": "4-अंकी OTP",
         "verify_btn": "OTP सत्यापित करा ✅",
         "otp_err": "❌ चुकीचा OTP! कृपया पुन्हा तपासा.",
         "invalid_email": "❌ योग्य Email ID टाका.",
@@ -219,8 +219,8 @@ UI_STRINGS = {
     "Bengali": {
         "email_ph": "আপনার Email ID লিখুন...",
         "send_otp": "OTP পাঠান 📩",
-        "otp_sent": "-এ ৬-অঙ্কের OTP পাঠানো হয়েছে! ইনবক্স / স্প্যাম দেখুন।",
-        "otp_ph": "৬-অঙ্কের OTP",
+        "otp_sent": "-এ 4-অঙ্কের OTP পাঠানো হয়েছে! ইনবক্স / স্প্যাম দেখুন।",
+        "otp_ph": "4-অঙ্কের OTP",
         "verify_btn": "OTP যাচাই করুন ✅",
         "otp_err": "❌ ভুল OTP! অনুগ্রহ করে আবার দেখুন।",
         "invalid_email": "❌ সঠিক Email ID লিখুন।",
@@ -243,8 +243,8 @@ UI_STRINGS = {
     "Gujarati": {
         "email_ph": "તમારું Email ID દાખલ કરો...",
         "send_otp": "OTP મોકલો 📩",
-        "otp_sent": "પર 6-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
-        "otp_ph": "6-અંકનો OTP",
+        "otp_sent": "પર 4-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
+        "otp_ph": "4-અંકનો OTP",
         "verify_btn": "OTP ચકાસો ✅",
         "otp_err": "❌ ખોટો OTP! કૃપા કરીને ફરી તપાસો.",
         "invalid_email": "❌ સાચું Email ID દાખલ કરો.",
@@ -267,8 +267,8 @@ UI_STRINGS = {
     "Punjabi": {
         "email_ph": "ਆਪਣਾ Email ID ਦਰਜ ਕਰੋ...",
         "send_otp": "OTP ਭੇਜੋ 📩",
-        "otp_sent": "ਤੇ 6-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
-        "otp_ph": "6-ਅੰਕਾਂ ਦਾ OTP",
+        "otp_sent": "ਤੇ 4-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
+        "otp_ph": "4-ਅੰਕਾਂ ਦਾ OTP",
         "verify_btn": "OTP ਪੁਸ਼ਟੀ ਕਰੋ ✅",
         "otp_err": "❌ ਗਲਤ OTP! ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਚੈੱਕ ਕਰੋ।",
         "invalid_email": "❌ ਸਹੀ Email ID ਦਰਜ ਕਰੋ।",
@@ -291,8 +291,8 @@ UI_STRINGS = {
     "Odia": {
         "email_ph": "ଆପଣଙ୍କ Email ID ଦିଅନ୍ତୁ...",
         "send_otp": "OTP ପଠାନ୍ତୁ 📩",
-        "otp_sent": "କୁ 6-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
-        "otp_ph": "6-ଅଙ୍କ OTP",
+        "otp_sent": "କୁ 4-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+        "otp_ph": "4-ଅଙ୍କ OTP",
         "verify_btn": "OTP ଯାଞ୍ଚ କରନ୍ତୁ ✅",
         "otp_err": "❌ ଭୁଲ୍ OTP! ଦୟାକରି ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ।",
         "invalid_email": "❌ ସଠିକ୍ Email ID ଦିଅନ୍ତୁ।",
@@ -315,8 +315,8 @@ UI_STRINGS = {
     "Assamese": {
         "email_ph": "আপোনাৰ Email ID লিখক...",
         "send_otp": "OTP পঠাওক 📩",
-        "otp_sent": "লৈ ৬-অংকৰ OTP পঠোৱা হৈছে! ইনবক্স / স্পেম চাওক।",
-        "otp_ph": "৬-অংকৰ OTP",
+        "otp_sent": "লৈ 4-অংকৰ OTP পঠোৱা হৈছে! ইনবক্স / স্পেম চাওক।",
+        "otp_ph": "4-অংকৰ OTP",
         "verify_btn": "OTP নিশ্চিত কৰক ✅",
         "otp_err": "❌ ভুল OTP! অনুগ্ৰহ কৰি পুনৰ চাওক।",
         "invalid_email": "❌ সঠিক Email ID লিখক।",
@@ -339,8 +339,8 @@ UI_STRINGS = {
     "Urdu": {
         "email_ph": "اپنا Email ID درج کریں...",
         "send_otp": "OTP بھیجیں 📩",
-        "otp_sent": "پر 6 ہندسوں کا OTP بھیج دیا گیا ہے! ان باکس / اسپام چیک کریں۔",
-        "otp_ph": "6 ہندسوں کا OTP",
+        "otp_sent": "پر 4 ہندسوں کا OTP بھیج دیا گیا ہے! ان باکس / اسپام چیک کریں۔",
+        "otp_ph": "4 ہندسوں کا OTP",
         "verify_btn": "OTP کی تصدیق کریں ✅",
         "otp_err": "❌ غلط OTP! براہ کرم دوبارہ چیک کریں۔",
         "invalid_email": "❌ درست Email ID درج کریں۔",
@@ -363,8 +363,8 @@ UI_STRINGS = {
     "Bhojpuri": {
         "email_ph": "आपन Email ID डालीं...",
         "send_otp": "OTP भेजीं 📩",
-        "otp_sent": "पर 6-अंक के OTP भेज दिहल गइल बा! इनबॉक्स / स्पैम देखीं।",
-        "otp_ph": "6-अंक के OTP",
+        "otp_sent": "पर 4-अंक के OTP भेज दिहल गइल बा! इनबॉक्स / स्पैम देखीं।",
+        "otp_ph": "4-अंक के OTP",
         "verify_btn": "OTP सत्यापित करीं ✅",
         "otp_err": "❌ गलत OTP बा! फेर से जाँच करीं।",
         "invalid_email": "❌ सही Email ID डालीं।",
@@ -387,8 +387,8 @@ UI_STRINGS = {
     "Default": {
         "email_ph": "Login with Mail ID...",
         "send_otp": "Send OTP 📩",
-        "otp_sent": "— 6-digit OTP sent! Check Inbox / Spam.",
-        "otp_ph": "Enter 6-digit OTP",
+        "otp_sent": "— 4-digit OTP sent! Check Inbox / Spam.",
+        "otp_ph": "Enter 4-digit OTP",
         "verify_btn": "Verify OTP ✅",
         "otp_err": "❌ Invalid OTP! Please check again.",
         "invalid_email": "❌ Please enter a valid Email ID.",
@@ -588,7 +588,7 @@ def send_otp_email(to_email, code):
         return False, "SMTP not configured"
     try:
         msg = MIMEText(
-            f"Welcome to TrendSutra AI (1 AI • 1 India)!\n\nYour 6-digit verification code is: {code}\n\n"
+            f"Welcome to TrendSutra AI (1 AI • 1 India)!\n\nYour 4-digit verification code is: {code}\n\n"
             f"Enter this code on TrendSutra AI to unlock your 3 Free Growth Reports."
         )
         msg["Subject"] = f"{code} is your TrendSutra AI Code"
@@ -808,7 +808,7 @@ if not st.session_state.verified_email and not st.session_state.pro_unlocked:
             elif clean_em.split("@")[-1] in TEMP_DOMAINS:
                 st.error(ui["temp_email"])
             else:
-                code = str(random.randint(100000, 999999))
+                code = str(random.randint(1000, 9999))
                 ok, err_msg = send_otp_email(clean_em, code)
                 if ok:
                     st.session_state.otp_code = code
@@ -820,7 +820,7 @@ if not st.session_state.verified_email and not st.session_state.pro_unlocked:
     if st.session_state.otp_target:
         oc1, oc2 = st.columns([2, 1])
         with oc1:
-            otp_in = st.text_input("OTP", placeholder=ui["otp_ph"], max_chars=6, label_visibility="collapsed")
+            otp_in = st.text_input("OTP", placeholder=ui["otp_ph"], max_chars=4, label_visibility="collapsed")
         with oc2:
             if st.button(ui["verify_btn"], type="primary", use_container_width=True):
                 if otp_in.strip() == st.session_state.otp_code:
@@ -934,11 +934,11 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                         stats_prefix = f"<!--STATS:{data['views']}|{data['likes']}|{data['comment_count']}-->\n"
                         st.session_state.yt_report = stats_prefix + full_text
                         st.session_state.yt_vid_id = vid_id
-                        st.session_state["yt_last_logged_rate"] = ""
-                        st.session_state["yt_last_logged_fb"] = ""
                         m_lang = re.search(r"Detected Video Language:\s*([A-Za-z]+)", full_text)
                         if m_lang:
                             st.session_state.yt_detected_lang = m_lang.group(1)
+                        st.session_state["yt_last_logged_rate"] = ""
+                        st.session_state["yt_last_logged_fb"] = ""
                         if not st.session_state.pro_unlocked:
                             increment_free_used(st.session_state.verified_email)
                         log_usage_to_sheet(st.session_state.verified_email or "PRO", "YouTube", yt_url.strip())
