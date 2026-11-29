@@ -928,6 +928,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                             full_text += piece
                             report_box.markdown(full_text)
                         yt_status_slot.empty()
+                        report_box.empty()
                         stats_prefix = f"<!--STATS:{data['views']}|{data['likes']}|{data['comment_count']}-->\n"
                         st.session_state.yt_report = stats_prefix + full_text
                         st.session_state.yt_vid_id = vid_id
@@ -937,18 +938,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                         if not st.session_state.pro_unlocked:
                             increment_free_used(st.session_state.verified_email)
                         log_usage_to_sheet(st.session_state.verified_email or "PRO", "YouTube", yt_url.strip())
-                        k1, k2, k3 = st.columns(3)
-                        k1.metric("👁️ Views", f"{data['views']:,}")
-                        k2.metric("👍 Likes", f"{data['likes']:,}")
-                        k3.metric("💬 Comments", f"{data['comment_count']:,}")
-                        st.download_button(
-                            ui["download"],
-                            data=full_text,
-                            file_name=f"TrendSutra_Report_{vid_id}.txt",
-                            mime="text/plain",
-                            use_container_width=True,
-                            key="dl_yt_fresh"
-                        )
+                        st.rerun()
                     except Exception as e:
                         yt_status_slot.empty()
                         st.error(str(e))
@@ -962,14 +952,28 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
             k1.metric("👁️ Views", f"{v_num:,}")
             k2.metric("👍 Likes", f"{l_num:,}")
             k3.metric("💬 Comments", f"{c_num:,}")
-        st.download_button(
-            ui["download"],
-            data=re.sub(r"<!--STATS:.*?-->\n?", "", st.session_state.yt_report),
-            file_name=f"TrendSutra_Report_{st.session_state.yt_vid_id or 'YouTube'}.txt",
-            mime="text/plain",
-            use_container_width=True
-        )
-        st.markdown(re.sub(r"<!--STATS:.*?-->\n?", "", st.session_state.yt_report))
+        clean_yt = re.sub(r"<!--STATS:.*?-->\n?", "", st.session_state.yt_report)
+        dr1, dr2 = st.columns([2.2, 1.3])
+        with dr1:
+            st.download_button(
+                ui["download"],
+                data=clean_yt,
+                file_name=f"TrendSutra_Report_{st.session_state.yt_vid_id or 'YouTube'}.txt",
+                mime="text/plain",
+                use_container_width=True
+            )
+        with dr2:
+            q_rate = st.selectbox(
+                "Quick Rate",
+                ["⭐ Rate Report", "⭐⭐⭐⭐⭐ 5", "⭐⭐⭐⭐ 4", "⭐⭐⭐ 3", "⭐⭐ 2", "⭐ 1"],
+                label_visibility="collapsed",
+                key="yt_quick_rate"
+            )
+            if q_rate != "⭐ Rate Report":
+                r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
+                log_usage_to_sheet(r_user, f"Rating-{q_rate}", f"YT:{st.session_state.yt_vid_id or 'video'}")
+                st.toast("🙏 Thanks for your rating!")
+        st.markdown(clean_yt)
 
 with tab_ig:
     ic1, ic2, ic3 = st.columns([3.4, 1.8, 1.8])
