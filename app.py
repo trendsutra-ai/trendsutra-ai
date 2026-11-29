@@ -763,7 +763,7 @@ with st.sidebar:
                 st.error("❌ Invalid Payment ID.")
 
     st.divider()
-    st.caption("📩 support@aiengtel.com | aiengtel.com")
+    st.caption("📩 admin@aiengtel.com | aiengtel.com")
 
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
