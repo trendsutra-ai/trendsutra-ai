@@ -147,13 +147,13 @@ UI_STRINGS = {
     "Kannada": {
         "email_ph": "ನಿಮ್ಮ Email ID ನಮೂದಿಸಿ...",
         "send_otp": "OTP ಕಳುಹಿಸಿ 📩",
-        "otp_sent": "ಗೆ 6-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
-        "otp_ph": "6-ಅಂಕಿಯ OTP",
+        "otp_sent": "ಗೆ 4-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
+        "otp_ph": "4-ಅಂಕಿಯ OTP",
         "verify_btn": "OTP ದೃಢೀಕರಿಸಿ ✅",
         "otp_err": "❌ ತಪ್ಪಾದ OTP! ದಯವಿಟ್ಟು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.",
         "invalid_email": "❌ ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.",
         "temp_email": "❌ ತಾತ್ಕಾಲಿಕ ಇಮೇಲ್ ಅನುಮತಿಸಲಾಗುವುದಿಲ್ಲ.",
-        "free_left": "ಉಚಿತ ವರದಿಗಳು ಉಳಿದಿವೆ",
+        "free_left": "ಉಚಿತ ವರದಿಗಳು ಬಾಕಿ ಇವೆ",
         "free_done": "ನಿಮ್ಮ 3 ಉಚಿತ ವರದಿಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ!",
         "login_for_free": "ಲಾಗಿನ್ ಮಾಡಿ 3 ಉಚಿತ ವರದಿಗಳನ್ನು ಪಡೆಯಿರಿ",
         "gen_yt": "ಗ್ರೋತ್ ವರದಿ ತಯಾರಿಸಿ 🔍",
@@ -161,12 +161,12 @@ UI_STRINGS = {
         "gen_tt": "TikTok ವರದಿ ತಯಾರಿಸಿ 🔍",
         "fetching": "🔄 ವೀಡಿಯೊ ವಿವರಗಳನ್ನು ಸಂಗ್ರಹಿಸಲಾಗುತ್ತಿದೆ... ⏳",
         "generating": "⚡ ವರದಿ ಸಿದ್ಧವಾಗುತ್ತಿದೆ... ⏳",
-        "done": "✅ ಗ್ರೋತ್ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ!",
+        "done": "✅ ಗ್ರೋತ್ ಆಡಿಟ್ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ!",
         "download": "📥 ಪೂರ್ಣ ವರದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (.txt)",
         "paste_warn": "ದಯವಿಟ್ಟು ವೀಡಿಯೊ ಲಿಂಕ್ ಅಂಟಿಸಿ.",
         "lock_err": "🔒 ನಿಮ್ಮ 3 ಉಚಿತ ವರದಿಗಳು ಮುಗಿದಿವೆ! Pro Plan ತೆಗೆದುಕೊಳ್ಳಿ.",
         "bad_link": "❌ ಸರಿಯಾದ ವೀಡಿಯೊ ಲಿಂಕ್ ನೀಡಿ.",
-        "no_data": "❌ ವೀಡಿಯೊ ವಿವರಗಳನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+        "no_data": "❌ ವೀಡಿಯೊ ವಿವರಗಳನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. Public ಇದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ."
     },
     "Malayalam": {
         "email_ph": "നിങ്ങളുടെ Email ID നൽകുക...",
@@ -684,17 +684,10 @@ def fetch_youtube_details(video_id):
         return None
 
 # --- 11. SINGLE-CALL UNIFIED GEMINI AI WITH 4-KEY SMART FAILOVER ---
-def get_best_models(client):
-    return [
-        "gemini-3.5-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-2.5-flash"
-    ]
-
 def clean_mentor_word(text):
     return text.replace("మెంటర్", "సలహాదారు").replace("స్ట్రాటజిస్ట్", "సలహాదారు")
 
-def _stream_with_keys(contents, temperature=0.78):
+def _stream_with_keys(contents, temperature=0.75):
     if not GEMINI_KEYS:
         raise RuntimeError("API Key missing in Secrets.")
     last_err = ""
@@ -731,10 +724,10 @@ def _stream_with_keys(contents, temperature=0.78):
     raise RuntimeError(f"AI సర్వర్ రద్దీగా ఉంది. 5 సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. ({last_err})")
 
 def generate_multimodal_stream(contents):
-    return _stream_with_keys(contents, temperature=0.75)
+    return _stream_with_keys(contents, temperature=0.72)
 
 def generate_report_stream(prompt):
-    return _stream_with_keys(prompt, temperature=0.80)
+    return _stream_with_keys(prompt, temperature=0.75)
 
 # --- 12. COMPACT NO-SCROLL SIDEBAR ---
 with st.sidebar:
@@ -745,7 +738,7 @@ with st.sidebar:
         index=0,
         label_visibility="visible"
     )
-    active_lang_for_ui = report_lang if "Auto-Detect" in report_lang else report_lang
+    active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
     ui = get_ui(active_lang_for_ui)
     audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True)
 
@@ -956,16 +949,16 @@ with tab_yt:
                 else:
                     comments_block = "\n".join(data["comments"][:15]) if data["comments"] else "No public comments available."
                     lang_instruction = (
-                        "First, automatically detect the primary spoken/written language of this video from its Title, Description, Audio Language tag, and Comments (e.g., Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu, Bhojpuri, English, etc.). Start the very first line with: **🌐 Detected Video Language: <Language Name>** and write the ENTIRE 6-section report in that exact detected language!"
+                        "First, automatically detect the primary spoken/written language of this video from its Title, Description, Audio Language tag, and Comments (e.g., Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu, Bhojpuri, English, etc.). Start the very first line with: **🌐 Detected Video Language: <Language Name>** and write EVERY SINGLE WORD and heading of the 6-section report in that exact detected language (do NOT mix Telugu if the video is Kannada, Hindi, Tamil, or English)!"
                         if "Auto-Detect" in report_lang
-                        else f"Start the very first line with: **🌐 Report Language: {report_lang}** and write the ENTIRE 6-section report in **{report_lang}**!"
+                        else f"Start the very first line with: **🌐 Report Language: {report_lang}** and write EVERY SINGLE WORD and heading of the 6-section report in **{report_lang}**!"
                     )
 
                     prompt = f"""
-You are a warm, encouraging, expert human social media growth advisor ("సలహాదారు" / advisor).
+You are a warm, encouraging, expert human social media growth advisor.
 {lang_instruction}
 Target Audience Scope: **{audience_scope}**.
-Write a deeply detailed, crystal-clear, easy-to-understand growth audit report (1,100 to 1,500 words) using simple everyday spoken words (never use complex bookish words, and if writing in Telugu NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
+Write a deeply detailed, crystal-clear, easy-to-understand growth audit report (1,100 to 1,500 words) using simple everyday spoken words in the target language.
 
 VIDEO DATA:
 - Channel: {data['channel']}
@@ -977,7 +970,7 @@ VIDEO DATA:
 - Real Audience Comments:
 {comments_block}
 
-STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target report language):
+STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate ALL headings and body text into the target report language):
 ### 🎬 1. Video Story Recap & Creator Appreciation
 - Expand the video's story in detail (around 220-300 words): break down the viewer's starting pain point, how the video unfolds step by step (setup, core demonstration/solution, key takeaway), and the real-life impact it creates so the creator feels you truly followed every beat of their video.
 - Genuinely appreciate the creator's effort, clarity, honesty, and connection with viewers.
@@ -1092,9 +1085,9 @@ with tab_ig:
             st.error(ui["lock_err"])
         else:
             ig_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "Hindi or English (or detected regional language from link context)" if "Auto-Detect" in report_lang else report_lang
+            target_l = "English (or detected regional language from link context)" if "Auto-Detect" in report_lang else report_lang
             ig_prompt = f"""
-You are a warm, encouraging human Instagram Reels growth advisor ("సలహాదారు" / advisor).
+You are a warm, encouraging human Instagram Reels growth advisor.
 Write a detailed 6-section Instagram Reels growth audit (1,000+ words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
 Reel Link: {ig_url.strip()}
 Include:
@@ -1149,7 +1142,7 @@ with tab_tt:
             tt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             target_l = "English (or detected regional language from link context)" if "Auto-Detect" in report_lang else report_lang
             tt_prompt = f"""
-You are a warm, encouraging human TikTok growth advisor ("సలహాదారు" / advisor).
+You are a warm, encouraging human TikTok growth advisor.
 Write a detailed 6-section TikTok growth audit (1,000+ words) in **{target_l}** for a **{audience_scope}** audience using simple spoken words.
 TikTok Link: {tt_url.strip()}
 Include:
@@ -1215,16 +1208,16 @@ with tab_script:
 
     if run_script:
         if not script_topic.strip():
-            st.warning(ui["paste_warn"].replace("వీడియో లింక్", "వీడియో టాపిక్").replace("video link", "video topic"))
+            st.warning(ui["paste_warn"])
         elif not st.session_state.pro_unlocked and free_left <= 0:
             st.error(ui["lock_err"])
         else:
             script_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else ("English" if "Auto-Detect" in report_lang else report_lang)
             script_prompt = f"""
-You are a warm, encouraging, expert human viral video scriptwriter ("సలహాదారు" / advisor).
+You are a warm, encouraging, expert human viral video scriptwriter.
 Write a complete, ready-to-record, high-retention viral script in **{target_l}** for **{script_platform}** with a **{script_tone}** tone, targeting a **{audience_scope}** audience.
-Use simple, natural, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
+Use simple, natural, everyday spoken words.
 
 VIDEO TOPIC: {script_topic.strip()}
 
@@ -1298,7 +1291,7 @@ with tab_thumb:
 
     if run_thumb:
         if thumb_file is None:
-            st.warning("⚠️ దయచేసి ముందుగా Thumbnail ఇమేజ్ అప్‌లోడ్ చేయండి. / Please upload a thumbnail image first.")
+            st.warning("⚠️ Please upload a thumbnail image first.")
         elif not st.session_state.pro_unlocked and free_left <= 0:
             st.error(ui["lock_err"])
         else:
@@ -1309,9 +1302,9 @@ with tab_thumb:
             image_part = types.Part.from_bytes(data=img_bytes, mime_type=mime_type)
 
             thumb_prompt = f"""
-You are a warm, encouraging, expert YouTube & Social Media CTR & Thumbnail design advisor ("సలహాదారు" / advisor).
+You are a warm, encouraging, expert YouTube & Social Media CTR & Thumbnail design advisor.
 Analyze this uploaded thumbnail image in detail and write a clear, actionable audit report in **{target_l}** for a **{audience_scope}** audience.
-Use simple, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
+Use simple, everyday spoken words.
 Video Title Context: {thumb_title.strip() if thumb_title.strip() else "Not provided"}
 
 STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
