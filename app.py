@@ -654,9 +654,9 @@ def fetch_youtube_details(video_id):
 # --- 11. SINGLE-CALL UNIFIED GEMINI AI WITH 4-KEY SMART FAILOVER ---
 def get_best_models(client):
     return [
-        "gemini-2.5-flash",
         "gemini-3.5-flash-lite",
-        "gemini-3.5-flash"
+        "gemini-3.5-flash",
+        "gemini-2.5-flash"
     ]
 
 def clean_mentor_word(text):
@@ -666,7 +666,7 @@ def _stream_with_keys(contents, temperature=0.78):
     if not GEMINI_KEYS:
         raise RuntimeError("API Key missing in Secrets.")
     last_err = ""
-    models = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
     http_opts = types.HttpOptions(timeout=25000)
     for api_key in GEMINI_KEYS:
         try:
