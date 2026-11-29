@@ -835,8 +835,8 @@ with st.sidebar:
 
     st.markdown(
         f"<div style='font-size:0.84rem; line-height:1.65; margin-bottom:4px;'>"
-        f"• <b>1 Month:</b> ₹99 👉 <a href='{RAZORPAY_1M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹100</a><br>"
-        f"• <b>12 Months:</b> ₹999 👉 <a href='{RAZORPAY_12M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹1,000</a>"
+        f"• <b>1 Month:</b> ₹99 👉 <a href='{RAZORPAY_1M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹99</a><br>"
+        f"• <b>12 Months:</b> ₹999 👉 <a href='{RAZORPAY_12M}' target='_blank' style='color:#38bdf8; text-decoration:none;'>Pay ₹999</a>"
         f"</div>",
         unsafe_allow_html=True
     )
