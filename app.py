@@ -715,7 +715,7 @@ with st.sidebar:
         index=0,
         label_visibility="visible"
     )
-    active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
+    active_lang_for_ui = report_lang
     ui = get_ui(active_lang_for_ui)
     audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True)
 
@@ -780,9 +780,8 @@ st.markdown(f"""
 <div class="center-banner">
     <div class="banner-title-row">
         {logo_html}
-        <h1>TrendSutra AI</h1>
+        <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
     </div>
-    <div style="font-size:0.82rem; font-weight:700; color:#38bdf8; margin-top:2px;">Powered by aiengtel.com</div>
     <p class="banner-sub">A to Z Growth Analyzer for YouTube, Instagram & TikTok Creators</p>
     <span class="india-badge">🇮🇳 1 AI • 1 India — Supports All 22 Indian Official Languages + Bhojpuri</span>
 </div>
@@ -935,9 +934,10 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                         stats_prefix = f"<!--STATS:{data['views']}|{data['likes']}|{data['comment_count']}-->\n"
                         st.session_state.yt_report = stats_prefix + full_text
                         st.session_state.yt_vid_id = vid_id
-                        m_lang = re.search(r"Detected Video Language:\s*([A-Za-z]+)", full_text)
-                        if m_lang:
-                            st.session_state.yt_detected_lang = m_lang.group(1)
+                        if "Auto-Detect" in report_lang:
+                            m_lang = re.search(r"Detected Video Language:\s*([A-Za-z]+)", full_text)
+                            if m_lang:
+                                st.session_state.yt_detected_lang = m_lang.group(1)
                         st.session_state["yt_last_logged_rate"] = ""
                         st.session_state["yt_last_logged_fb"] = ""
                         if not st.session_state.pro_unlocked:
