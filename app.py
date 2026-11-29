@@ -425,10 +425,12 @@ st.markdown("""
     header[data-testid="stHeader"] { background: transparent !important; }
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
 
-    .block-container { padding-top: 0.7rem !important; padding-bottom: 0.8rem !important; max-width: 1220px; }
-    section[data-testid="stSidebar"] .block-container { padding-top: 0.6rem !important; padding-bottom: 0.4rem !important; }
-    section[data-testid="stSidebar"] hr { margin: 0.45rem 0 !important; }
-    section[data-testid="stSidebar"] .stMarkdown p { margin-bottom: 0.25rem !important; font-size: 0.88rem !important; }
+    .block-container { padding-top: 0.5rem !important; padding-bottom: 0.7rem !important; max-width: 1220px; }
+    section[data-testid="stSidebar"] .block-container { padding-top: 0.1rem !important; padding-bottom: 0.2rem !important; }
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
+    section[data-testid="stSidebar"] h3 { margin-top: 0 !important; margin-bottom: 0.15rem !important; font-size: 1.05rem !important; }
+    section[data-testid="stSidebar"] hr { margin: 0.25rem 0 !important; }
+    section[data-testid="stSidebar"] .stMarkdown p { margin-bottom: 0.15rem !important; font-size: 0.84rem !important; }
 
     .stApp {
         border: 2px solid #10b981 !important;
@@ -678,7 +680,7 @@ def _stream_with_keys(contents, temperature=0.78):
                         contents=contents,
                         config=types.GenerateContentConfig(
                             temperature=temperature,
-                            max_output_tokens=2500
+                            max_output_tokens=3600
                         )
                     )
                     yielded = False
@@ -918,7 +920,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
 - Give concrete, actionable ways this specific creator can earn money (AdSense niche potential, relevant affiliate/tool/product recommendations, and practical sponsorship/brand pitch angles).
 
 ### 📅 6. 30-Day Step-by-Step Action Plan
-- Give a clear Week 1 to Week 4 checklist of specific actions the creator can execute immediately to boost watch time, comments, and subscribers.
+- Give a complete, concise Week 1 to Week 4 checklist of specific actions the creator can execute immediately to boost watch time, comments, and subscribers, and end cleanly with a final encouraging closing line.
 """
                     yt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
                     report_box = st.empty()
@@ -1265,5 +1267,3 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
             use_container_width=True
         )
         st.markdown(st.session_state.thumb_report)
-
-
