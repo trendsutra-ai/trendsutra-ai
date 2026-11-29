@@ -147,8 +147,8 @@ UI_STRINGS = {
     "Kannada": {
         "email_ph": "ನಿಮ್ಮ Email ID ನಮೂದಿಸಿ...",
         "send_otp": "OTP ಕಳುಹಿಸಿ 📩",
-        "otp_sent": "ಗೆ 4-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
-        "otp_ph": "4-ಅಂಕಿಯ OTP",
+        "otp_sent": "ಗೆ 6-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
+        "otp_ph": "6-ಅಂಕಿಯ OTP",
         "verify_btn": "OTP ದೃಢೀಕರಿಸಿ ✅",
         "otp_err": "❌ ತಪ್ಪಾದ OTP! ದಯವಿಟ್ಟು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.",
         "invalid_email": "❌ ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.",
@@ -171,8 +171,8 @@ UI_STRINGS = {
     "Malayalam": {
         "email_ph": "നിങ്ങളുടെ Email ID നൽകുക...",
         "send_otp": "OTP അയയ്ക്കുക 📩",
-        "otp_sent": "ലേക്ക് 4-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
-        "otp_ph": "4-അക്ക OTP",
+        "otp_sent": "ലേക്ക് 6-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
+        "otp_ph": "6-അക്ക OTP",
         "verify_btn": "OTP സ്ഥിരീകരിക്കുക ✅",
         "otp_err": "❌ തെറ്റായ OTP! വീണ്ടും പരിശോധിക്കുക.",
         "invalid_email": "❌ ശരിയായ Email ID നൽകുക.",
@@ -243,8 +243,8 @@ UI_STRINGS = {
     "Gujarati": {
         "email_ph": "તમારું Email ID દાખલ કરો...",
         "send_otp": "OTP મોકલો 📩",
-        "otp_sent": "પર 4-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
-        "otp_ph": "4-અંકનો OTP",
+        "otp_sent": "પર 6-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
+        "otp_ph": "6-અંકનો OTP",
         "verify_btn": "OTP ચકાસો ✅",
         "otp_err": "❌ ખોટો OTP! કૃપા કરીને ફરી તપાસો.",
         "invalid_email": "❌ સાચું Email ID દાખલ કરો.",
@@ -267,8 +267,8 @@ UI_STRINGS = {
     "Punjabi": {
         "email_ph": "ਆਪਣਾ Email ID ਦਰਜ ਕਰੋ...",
         "send_otp": "OTP ਭੇਜੋ 📩",
-        "otp_sent": "ਤੇ 4-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
-        "otp_ph": "4-ਅੰਕਾਂ ਦਾ OTP",
+        "otp_sent": "ਤੇ 6-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
+        "otp_ph": "6-ਅੰਕਾਂ ਦਾ OTP",
         "verify_btn": "OTP ਪੁਸ਼ਟੀ ਕਰੋ ✅",
         "otp_err": "❌ ਗਲਤ OTP! ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਚੈੱਕ ਕਰੋ।",
         "invalid_email": "❌ ਸਹੀ Email ID ਦਰਜ ਕਰੋ।",
@@ -291,8 +291,8 @@ UI_STRINGS = {
     "Odia": {
         "email_ph": "ଆପଣଙ୍କ Email ID ଦିଅନ୍ତୁ...",
         "send_otp": "OTP ପଠାନ୍ତୁ 📩",
-        "otp_sent": "କୁ 4-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
-        "otp_ph": "4-ଅଙ୍କ OTP",
+        "otp_sent": "କୁ 6-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+        "otp_ph": "6-ଅଙ୍କ OTP",
         "verify_btn": "OTP ଯାଞ୍ଚ କରନ୍ତୁ ✅",
         "otp_err": "❌ ଭୁଲ୍ OTP! ଦୟାକରି ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ।",
         "invalid_email": "❌ ସଠିକ୍ Email ID ଦିଅନ୍ତୁ।",
@@ -315,8 +315,8 @@ UI_STRINGS = {
     "Assamese": {
         "email_ph": "আপোনাৰ Email ID লিখক...",
         "send_otp": "OTP পঠাওক 📩",
-        "otp_sent": "লৈ 4-অংকৰ OTP পঠোৱা হৈছে! ইনবক্স / স্পেম চাওক।",
-        "otp_ph": "4-অংকৰ OTP",
+        "otp_sent": "লৈ ৬-অংকৰ OTP পঠোৱা হৈছে! ইনবক্স / স্পেম চাওক।",
+        "otp_ph": "৬-অংকৰ OTP",
         "verify_btn": "OTP নিশ্চিত কৰক ✅",
         "otp_err": "❌ ভুল OTP! অনুগ্ৰহ কৰি পুনৰ চাওক।",
         "invalid_email": "❌ সঠিক Email ID লিখক।",
@@ -782,6 +782,7 @@ st.markdown(f"""
         {logo_html}
         <h1>TrendSutra AI</h1>
     </div>
+    <div style="font-size:0.82rem; font-weight:700; color:#38bdf8; margin-top:2px;">Powered by aiengtel.com</div>
     <p class="banner-sub">A to Z Growth Analyzer for YouTube, Instagram & TikTok Creators</p>
     <span class="india-badge">🇮🇳 1 AI • 1 India — Supports All 22 Indian Official Languages + Bhojpuri</span>
 </div>
