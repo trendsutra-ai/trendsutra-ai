@@ -33,6 +33,7 @@ SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" "
 
 RAZORPAY_1M = "https://rzp.io/rzp/yop8jYS"
 RAZORPAY_12M = "https://rzp.io/rzp/sjonGmqw"
+HOME_URL = "https://aiengtel.com"  # <- Home button link (change here if needed)
 
 TEMP_DOMAINS = {
     "mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com",
@@ -449,6 +450,17 @@ st.markdown("""
         text-align: center;
         color: #ffffff;
     }
+    .center-banner { position: relative; }
+    .home-btn {
+        position: absolute; top: 10px; left: 12px;
+        display: inline-flex; align-items: center; gap: 5px;
+        background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981;
+        color: #6ee7b7 !important; font-size: 0.8rem; font-weight: 700;
+        padding: 4px 12px; border-radius: 999px; text-decoration: none !important;
+        transition: background 0.15s ease;
+    }
+    .home-btn:hover { background: #10b981; color: #ffffff !important; }
+    @media (max-width: 640px) { .home-btn { position: static; margin-bottom: 8px; } }
     .banner-title-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
     .banner-title-row h1 { margin: 0; font-size: 1.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.3px; }
     .banner-sub { margin: 4px 0 0 0; color: #cbd5e1; font-size: 0.92rem; }
@@ -734,40 +746,49 @@ def get_best_models(client):
     return [
         "gemini-3.5-flash-lite",
         "gemini-3.5-flash",
-        "gemini-2.5-flash"
+        "gemini-3.8-flash"
     ]
 
 def clean_mentor_word(text):
     return text.replace("మెంటర్", "సలహాదారు").replace("స్ట్రాటజిస్ట్", "సలహాదారు")
 
+# Special marker: tells the UI "the previous partial text is discarded, a fresh attempt is starting"
+STREAM_RESET = "\x00__STREAM_RESET__\x00"
+
 def _stream_with_keys(contents, temperature=0.78):
     if not GEMINI_KEYS:
         raise RuntimeError("API Key missing in Secrets.")
     last_err = ""
-    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
-    http_opts = types.HttpOptions(timeout=25000)
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
+    http_opts = types.HttpOptions(timeout=120000)
+    need_reset = False
     for api_key in GEMINI_KEYS:
         try:
             client = genai.Client(api_key=api_key, http_options=http_opts)
             for model_name in models:
+                yielded = False
                 try:
                     response = client.models.generate_content_stream(
                         model=model_name,
                         contents=contents,
                         config=types.GenerateContentConfig(
                             temperature=temperature,
-                            max_output_tokens=3600
+                            max_output_tokens=8192
                         )
                     )
-                    yielded = False
                     for chunk in response:
                         if chunk.text:
+                            if need_reset:
+                                need_reset = False
+                                yield STREAM_RESET
                             yielded = True
                             yield clean_mentor_word(chunk.text)
                     if yielded:
                         return
                 except Exception as me:
                     last_err = str(me)
+                    if yielded:
+                        need_reset = True
                     if "429" in last_err or "quota" in last_err.lower() or "resource_exhausted" in last_err.lower():
                         break
                     continue
@@ -854,6 +875,7 @@ logo_html = get_logo_html()
 
 st.markdown(f"""
 <div class="center-banner">
+    <a class="home-btn" href="{HOME_URL}" target="_blank" rel="noopener">🏠 Home</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -1000,6 +1022,8 @@ with tab_yt:
 
                     pre_lang = detect_video_language(data)
                     if "Auto-Detect" in report_lang and pre_lang:
+                        st.session_state.yt_detected_lang = pre_lang
+                    if "Auto-Detect" in report_lang and pre_lang:
                         lang_instruction += f" (A quick audio-tag/script check suggests the video language is likely: {pre_lang}. Confirm it from the video data below before deciding.)"
 
                     prompt = f"""
@@ -1041,9 +1065,19 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                     yt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
                     report_box = st.empty()
                     full_text = ""
+                    lang_saved = False
                     try:
                         for piece in generate_report_stream(prompt):
+                            if piece == STREAM_RESET:
+                                full_text = ""
+                                lang_saved = False
+                                continue
                             full_text += piece
+                            if "Auto-Detect" in report_lang and not lang_saved:
+                                m_early = re.search(r"Detected Video Language:\s*\**\s*([A-Za-z]+)(?=[\s\*\(\n.,])", full_text)
+                                if m_early:
+                                    st.session_state.yt_detected_lang = m_early.group(1)
+                                    lang_saved = True
                             report_box.markdown(full_text)
                         yt_status_slot.empty()
                         report_box.empty()
@@ -1149,6 +1183,9 @@ Include:
             full_text = ""
             try:
                 for piece in generate_report_stream(ig_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
                     full_text += piece
                     report_box.markdown(full_text)
                 ig_status_slot.empty()
@@ -1204,6 +1241,9 @@ Include:
             full_text = ""
             try:
                 for piece in generate_report_stream(tt_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
                     full_text += piece
                     report_box.markdown(full_text)
                 tt_status_slot.empty()
@@ -1254,6 +1294,15 @@ with tab_script:
         label_visibility="collapsed"
     )
 
+    if "Auto-Detect" in report_lang:
+        if script_link.strip():
+            st.caption("🌐 Auto: script language will follow the reference video link.")
+        else:
+            _pl = resolve_target_language(report_lang, "", script_topic, st.session_state.yt_detected_lang, "the same language as your topic (English if unclear)")
+            st.caption(f"🌐 Auto: script will be in {_pl}. For another language, choose it in the sidebar or paste a YouTube link above.")
+    else:
+        st.caption(f"🌐 Script language: {report_lang}")
+
     sb1, sb2 = st.columns([1.8, 3.2])
     with sb1:
         run_script = st.button("✍️ Generate Viral Script", key="btn_script", type="primary", use_container_width=True)
@@ -1303,6 +1352,9 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
             full_text = ""
             try:
                 for piece in generate_report_stream(script_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
                     full_text += piece
                     report_box.markdown(full_text)
                 script_status_slot.empty()
@@ -1350,6 +1402,14 @@ with tab_thumb:
             key="thumb_ref_link",
             label_visibility="collapsed"
         )
+        if "Auto-Detect" in report_lang:
+            if thumb_link.strip():
+                st.caption("🌐 Auto: audit language will follow the reference video link.")
+            else:
+                _tl = resolve_target_language(report_lang, "", thumb_title, st.session_state.yt_detected_lang, "the same language as your title (English if unclear)")
+                st.caption(f"🌐 Auto: audit will be in {_tl}. For another language, choose it in the sidebar.")
+        else:
+            st.caption(f"🌐 Audit language: {report_lang}")
         run_thumb = st.button("🖼️ Check Thumbnail CTR & Score", key="btn_thumb", type="primary", use_container_width=True)
         thumb_status_slot = st.empty()
 
@@ -1402,6 +1462,9 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
             full_text = ""
             try:
                 for piece in generate_multimodal_stream([thumb_prompt, image_part]):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
                     full_text += piece
                     report_box.markdown(full_text)
                 thumb_status_slot.empty()
