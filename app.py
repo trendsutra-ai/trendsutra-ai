@@ -31,8 +31,8 @@ OWNER_CODE = str(st.secrets.get("OWNER_SECRET_CODE", "")).strip()
 SENDER_EMAIL = str(st.secrets.get("SENDER_EMAIL", "")).strip()
 SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" ", "")
 
-RAZORPAY_1M = "https://rzp.io/rzp/70Y3L0K"
-RAZORPAY_12M = "https://rzp.io/rzp/77zX68U"
+RAZORPAY_1M = "https://rzp.io/rzp/yop8jYS"
+RAZORPAY_12M = "https://rzp.io/rzp/sjonGmqw"
 
 TEMP_DOMAINS = {
     "mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com",
@@ -627,7 +627,7 @@ def fetch_youtube_details(video_id):
         comments = []
         try:
             c_res = yt.commentThreads().list(
-                part="snippet", videoId=video_id, maxResults=25, order="relevance", textFormat="plainText"
+                part="snippet", videoId=video_id, maxResults=10, order="relevance", textFormat="plainText"
             ).execute()
             for c in c_res.get("items", []):
                 top = c["snippet"]["topLevelComment"]["snippet"]
@@ -652,53 +652,33 @@ def fetch_youtube_details(video_id):
         return None
 
 # --- 11. SINGLE-CALL UNIFIED GEMINI AI WITH 4-KEY SMART FAILOVER ---
-@st.cache_data(ttl=3600, show_spinner=False)
-def discover_models_cached(api_key):
-    preferred = [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemini-3.5-flash-lite"
-    ]
-    try:
-        c = genai.Client(api_key=api_key)
-        avail = []
-        for m in c.models.list():
-            name = m.name.replace("models/", "")
-            if "flash" in name and "2.0" not in name and "1.5" not in name and "8b" not in name:
-                avail.append(name)
-        ordered = [p for p in preferred if p in avail]
-        for a in avail:
-            if a not in ordered:
-                ordered.append(a)
-        if ordered:
-            return ordered[:4]
-    except Exception:
-        pass
-    return preferred
-
 def get_best_models(client):
-    key = GEMINI_KEYS[0] if GEMINI_KEYS else ""
-    return discover_models_cached(key)
+    return [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+    ]
 
 def clean_mentor_word(text):
     return text.replace("మెంటర్", "సలహాదారు").replace("స్ట్రాటజిస్ట్", "సలహాదారు")
 
-def generate_multimodal_stream(contents):
+def _stream_with_keys(contents, temperature=0.78):
     if not GEMINI_KEYS:
         raise RuntimeError("API Key missing in Secrets.")
     last_err = ""
+    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    http_opts = types.HttpOptions(timeout=25000)
     for api_key in GEMINI_KEYS:
         try:
-            client = genai.Client(api_key=api_key)
-            models = get_best_models(client)
+            client = genai.Client(api_key=api_key, http_options=http_opts)
             for model_name in models:
                 try:
                     response = client.models.generate_content_stream(
                         model=model_name,
                         contents=contents,
-                        config=types.GenerateContentConfig(temperature=0.75, max_output_tokens=4096)
+                        config=types.GenerateContentConfig(
+                            temperature=temperature,
+                            max_output_tokens=2500
+                        )
                     )
                     yielded = False
                     for chunk in response:
@@ -709,41 +689,19 @@ def generate_multimodal_stream(contents):
                         return
                 except Exception as me:
                     last_err = str(me)
+                    if "429" in last_err or "quota" in last_err.lower() or "resource_exhausted" in last_err.lower():
+                        break
                     continue
         except Exception as ke:
             last_err = str(ke)
             continue
     raise RuntimeError(f"AI సర్వర్ రద్దీగా ఉంది. 5 సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. ({last_err})")
 
+def generate_multimodal_stream(contents):
+    return _stream_with_keys(contents, temperature=0.75)
+
 def generate_report_stream(prompt):
-    if not GEMINI_KEYS:
-        raise RuntimeError("API Key missing in Secrets.")
-    last_err = ""
-    for api_key in GEMINI_KEYS:
-        try:
-            client = genai.Client(api_key=api_key)
-            models = get_best_models(client)
-            for model_name in models:
-                try:
-                    response = client.models.generate_content_stream(
-                        model=model_name,
-                        contents=prompt,
-                        config=types.GenerateContentConfig(temperature=0.80, max_output_tokens=4096)
-                    )
-                    yielded = False
-                    for chunk in response:
-                        if chunk.text:
-                            yielded = True
-                            yield clean_mentor_word(chunk.text)
-                    if yielded:
-                        return
-                except Exception as me:
-                    last_err = str(me)
-                    continue
-        except Exception as ke:
-            last_err = str(ke)
-            continue
-    raise RuntimeError(f"AI సర్వర్ రద్దీగా ఉంది. 5 సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. ({last_err})")
+    return _stream_with_keys(prompt, temperature=0.80)
 
 # --- 12. COMPACT NO-SCROLL SIDEBAR ---
 with st.sidebar:
