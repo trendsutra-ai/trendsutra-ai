@@ -953,7 +953,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
             k2.metric("👍 Likes", f"{l_num:,}")
             k3.metric("💬 Comments", f"{c_num:,}")
         clean_yt = re.sub(r"<!--STATS:.*?-->\n?", "", st.session_state.yt_report)
-        dr1, dr2 = st.columns([2.2, 1.3])
+        dr1, dr2 = st.columns([2.3, 1.2])
         with dr1:
             st.download_button(
                 ui["download"],
@@ -973,6 +973,20 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                 r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
                 log_usage_to_sheet(r_user, f"Rating-{q_rate}", f"YT:{st.session_state.yt_vid_id or 'video'}")
                 st.toast("🙏 Thanks for your rating!")
+        fb1, fb2 = st.columns([3.8, 1.2])
+        with fb1:
+            top_fb = st.text_input(
+                "Top Feedback",
+                placeholder="💬 Quick feedback or suggestion...",
+                label_visibility="collapsed",
+                key="yt_top_feedback"
+            )
+        with fb2:
+            if st.button("Send Feedback ✉️", key="btn_top_fb", use_container_width=True):
+                r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
+                rate_tag = q_rate if q_rate != "⭐ Rate Report" else "Feedback"
+                log_usage_to_sheet(r_user, f"{rate_tag}-FB", top_fb.strip() or "No text")
+                st.toast("🙏 Feedback sent!")
         st.markdown(clean_yt)
 
 with tab_ig:
@@ -1252,25 +1266,4 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
         )
         st.markdown(st.session_state.thumb_report)
 
-# --- 16. USER RATINGS & FEEDBACK ---
-st.divider()
-with st.expander("⭐ Rate TrendSutra AI & Share Feedback", expanded=False):
-    rc1, rc2, rc3 = st.columns([1.5, 3.5, 1.2])
-    with rc1:
-        rating_val = st.select_slider(
-            "Your Rating:",
-            options=["⭐ 1", "⭐⭐ 2", "⭐⭐⭐ 3", "⭐⭐⭐⭐ 4", "⭐⭐⭐⭐⭐ 5"],
-            value="⭐⭐⭐⭐⭐ 5",
-            label_visibility="collapsed"
-        )
-    with rc2:
-        rating_note = st.text_input(
-            "Feedback",
-            placeholder="Optional feedback or suggestion...",
-            label_visibility="collapsed"
-        )
-    with rc3:
-        if st.button("Submit Rating ✅", use_container_width=True):
-            r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
-            log_usage_to_sheet(r_user, f"Rating-{rating_val}", rating_note.strip() or "No comment")
-            st.success("🙏 ధన్యవాదాలు! మీ రేటింగ్ సేవ్ అయింది.")
+
