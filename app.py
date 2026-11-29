@@ -715,7 +715,7 @@ with st.sidebar:
         index=0,
         label_visibility="visible"
     )
-    active_lang_for_ui = report_lang
+    active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
     ui = get_ui(active_lang_for_ui)
     audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True)
 
@@ -763,7 +763,7 @@ with st.sidebar:
                 st.error("❌ Invalid Payment ID.")
 
     st.divider()
-    st.caption("📩 support@aiengtel.com | aiengtel.com")
+    st.caption("📩 admin@aiengtel.com | aiengtel.com")
 
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
@@ -1145,7 +1145,7 @@ with tab_script:
             st.error(ui["lock_err"])
         else:
             script_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "Telugu (తెలుగు)" if "Auto-Detect" in report_lang else report_lang
+            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else ("English" if "Auto-Detect" in report_lang else report_lang)
             script_prompt = f"""
 You are a warm, encouraging, expert human viral video scriptwriter ("సలహాదారు" / advisor).
 Write a complete, ready-to-record, high-retention viral script in **{target_l}** for **{script_platform}** with a **{script_tone}** tone, targeting a **{audience_scope}** audience.
@@ -1226,7 +1226,7 @@ with tab_thumb:
             st.error(ui["lock_err"])
         else:
             thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
-            target_l = "Telugu (తెలుగు)" if "Auto-Detect" in report_lang else report_lang
+            target_l = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else ("English" if "Auto-Detect" in report_lang else report_lang)
             img_bytes = thumb_file.getvalue()
             mime_type = thumb_file.type or "image/png"
             image_part = types.Part.from_bytes(data=img_bytes, mime_type=mime_type)
