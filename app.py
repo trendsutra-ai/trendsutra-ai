@@ -934,6 +934,8 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                         stats_prefix = f"<!--STATS:{data['views']}|{data['likes']}|{data['comment_count']}-->\n"
                         st.session_state.yt_report = stats_prefix + full_text
                         st.session_state.yt_vid_id = vid_id
+                        st.session_state["yt_last_logged_rate"] = ""
+                        st.session_state["yt_last_logged_fb"] = ""
                         m_lang = re.search(r"Detected Video Language:\s*([A-Za-z]+)", full_text)
                         if m_lang:
                             st.session_state.yt_detected_lang = m_lang.group(1)
@@ -964,16 +966,19 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                 mime="text/plain",
                 use_container_width=True
             )
+        cur_vid_key = st.session_state.yt_vid_id or "video"
         with dr2:
             q_rate = st.selectbox(
                 "Quick Rate",
                 ["⭐ Rate Report", "⭐⭐⭐⭐⭐ 5", "⭐⭐⭐⭐ 4", "⭐⭐⭐ 3", "⭐⭐ 2", "⭐ 1"],
                 label_visibility="collapsed",
-                key="yt_quick_rate"
+                key=f"yt_quick_rate_{cur_vid_key}"
             )
-            if q_rate != "⭐ Rate Report":
+            rate_sig = f"{cur_vid_key}:{q_rate}"
+            if q_rate != "⭐ Rate Report" and st.session_state.get("yt_last_logged_rate") != rate_sig:
+                st.session_state["yt_last_logged_rate"] = rate_sig
                 r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
-                log_usage_to_sheet(r_user, f"Rating-{q_rate}", f"YT:{st.session_state.yt_vid_id or 'video'}")
+                log_usage_to_sheet(r_user, f"Rating-{q_rate}", f"YT:{cur_vid_key}")
                 st.toast("🙏 Thanks for your rating!")
         fb1, fb2 = st.columns([3.8, 1.2])
         with fb1:
@@ -981,14 +986,18 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                 "Top Feedback",
                 placeholder="💬 Quick feedback or suggestion...",
                 label_visibility="collapsed",
-                key="yt_top_feedback"
+                key=f"yt_top_feedback_{cur_vid_key}"
             )
         with fb2:
-            if st.button("Send Feedback ✉️", key="btn_top_fb", use_container_width=True):
-                r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
-                rate_tag = q_rate if q_rate != "⭐ Rate Report" else "Feedback"
-                log_usage_to_sheet(r_user, f"{rate_tag}-FB", top_fb.strip() or "No text")
-                st.toast("🙏 Feedback sent!")
+            if st.button("Send Feedback ✉️", key=f"btn_top_fb_{cur_vid_key}", use_container_width=True):
+                fb_text = top_fb.strip() or "No text"
+                fb_sig = f"{cur_vid_key}:{q_rate}:{fb_text}"
+                if st.session_state.get("yt_last_logged_fb") != fb_sig:
+                    st.session_state["yt_last_logged_fb"] = fb_sig
+                    r_user = st.session_state.verified_email or st.session_state.pro_label or "Guest"
+                    rate_tag = q_rate if q_rate != "⭐ Rate Report" else "Feedback"
+                    log_usage_to_sheet(r_user, f"{rate_tag}-FB", fb_text)
+                    st.toast("🙏 Feedback sent!")
         st.markdown(clean_yt)
 
 with tab_ig:
