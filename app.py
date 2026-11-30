@@ -510,6 +510,28 @@ st.markdown("""
         padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
         display: inline-flex; align-items: center; gap: 6px;
     }
+    div[data-baseweb="tab-list"] {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        overflow-x: visible !important;
+    }
+    button[data-baseweb="tab"] {
+        height: auto !important;
+        padding: 7px 12px !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.86rem !important;
+        white-space: nowrap !important;
+    }
+    .tab-intro-box {
+        background: rgba(16, 185, 129, 0.08);
+        border-left: 3px solid #10b981;
+        padding: 7px 12px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        font-size: 0.88rem;
+        line-height: 1.45;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -533,6 +555,12 @@ for key, default in [
     ("script_lang_used", ""),
     ("thumb_lang_used", ""),
     ("title_lang_used", ""),
+    ("hook_report", ""),
+    ("hook_lang_used", ""),
+    ("loc_report", ""),
+    ("loc_lang_used", ""),
+    ("battle_report", ""),
+    ("battle_lang_used", ""),
     ("local_free_used", 0)
 ]:
     if key not in st.session_state:
@@ -627,7 +655,7 @@ def verify_payment_id(pid, plan="1m"):
 
 # --- 8. HOME RESET & AUTO-RETURN FROM RAZORPAY ---
 if st.query_params.get("home", "") == "1":
-    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report"]:
+    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report", "hook_report", "loc_report", "battle_report"]:
         st.session_state[r_key] = ""
     try:
         del st.query_params["home"]
@@ -1035,17 +1063,91 @@ def render_feedback_bar(section_key, target_label):
                 log_usage_to_sheet(r_user, f"{rate_tag}-FB", f"{target_label}: {fb_text}")
                 st.toast("🙏 Feedback sent!")
 
+
+def get_tab_description(tab_key, lang_label):
+    l = (lang_label or "").lower()
+    if any(k in l for k in ["telugu", "tenglish"]):
+        descs = {
+            "yt": "YouTube వీడియో వ్యూస్, కామెంట్లు, హుక్స్, SEO, ఆదాయం & 30 రోజుల ప్లాన్ విశ్లేషణ.",
+            "ig": "Instagram Reels రీచ్, వాచ్-టైమ్, ఆడియో హుక్స్, క్యాప్షన్ & గ్రోత్ ప్లాన్.",
+            "tt": "TikTok వీడియో కంప్లీషన్ రేట్, లూప్ హుక్స్, FYP ట్యాగ్స్ & గ్రోత్ ప్లాన్.",
+            "script": "షూటింగ్‌కు సిద్ధమైన వైరల్ స్క్రిప్ట్, హుక్స్, కెమెరా డైరెక్షన్ & ట్యాగ్స్.",
+            "title": "ఎక్కువ క్లిక్స్ తెచ్చే 10 వైరల్ టైటిల్స్, అక్షరాల లెక్క, A/B జోడీ & ట్యాగ్స్.",
+            "thumb": "మీ థంబ్‌నెయిల్ CTR స్కోర్, రంగులు, టెక్స్ట్ స్పష్టత & 5 కచ్చితమైన మార్పులు.",
+            "hook": "షూట్ ముందే హుక్ బలం, ఎక్కడ బోర్ కొట్టొచ్చు, కట్/B-roll మార్పులు & ఫైనల్ ఫ్లో.",
+            "loc": "ఒకే వీడియో స్క్రిప్ట్/టైటిల్స్‌ను వేరే భాష ఆడియన్స్‌కు తగ్గట్టు మార్చే ప్యాక్ (ఆడియో/వీడియో రాదు).",
+            "battle": "థంబ్‌నెయిల్ + టైటిల్ పక్కపక్కన పెట్టి మొబైల్ ఫీడ్‌లో ఏది ముందు క్లిక్ తెస్తుందో పోలిక."
+        }
+        return descs.get(tab_key, "")
+    if any(k in l for k in ["hindi", "hinglish"]):
+        descs = {
+            "yt": "YouTube वीडियो व्यूज, कमेंट्स, हुक्स, SEO, कमाई और 30-दिन प्लान का विश्लेषण।",
+            "ig": "Instagram Reels रीच, वॉच-टाइम, ऑडियो हुक्स, कैप्शन और ग्रोथ प्लान।",
+            "tt": "TikTok कम्प्लीशन रेट, लूप हुक्स, FYP हैशटैग्स और ग्रोथ प्लान।",
+            "script": "शूटिंग के लिए तैयार वायरल स्क्रिप्ट, हुक्स, कैमरा गाइड और टैग्स।",
+            "title": "ज्यादा क्लिक लाने वाले 10 वायरल टाइटल्स, कैरेक्टर काउंट, A/B जोड़ी और टैग्स।",
+            "thumb": "थंबनेल CTR स्कोर, रंग/कंट्रास्ट, मोबाइल क्लैरिटी और 5 सटीक सुधार।",
+            "hook": "शूट से पहले हुक स्कोर, बोरियत/ड्रॉप-ऑफ जगह, कट/B-roll सुझाव और फाइनल फ्लो।",
+            "loc": "वीडियो स्क्रिप्ट व टाइटल्स को नई भाषा के दर्शकों के अनुकूल पैक (ऑडियो/वीडियो नहीं)।",
+            "battle": "थंबनेल + टाइटल साथ रखकर मोबाइल फीड में कौन पहले क्लिक लाएगा इसकी तुलना।"
+        }
+        return descs.get(tab_key, "")
+    if "kannada" in l:
+        descs = {
+            "yt": "YouTube ವೀಕ್ಷಣೆ, ಕಾಮೆಂಟ್‌ಗಳು, ಹುಕ್‌ಗಳು, SEO, ಆದಾಯ ಮತ್ತು 30 ದಿನಗಳ ಯೋಜನೆ ವಿಶ್ಲೇಷಣೆ.",
+            "ig": "Instagram Reels ರೀಚ್, ವಾಚ್-ಟೈಮ್, ಆಡಿಯೋ ಹುಕ್‌ಗಳು, ಕ್ಯಾಪ್ಷನ್ ಮತ್ತು ಗ್ರೋತ್ ಪ್ಲಾನ್.",
+            "tt": "TikTok ಪೂರ್ಣ ವೀಕ್ಷಣೆ, ಲೂಪ್ ಹುಕ್‌ಗಳು, FYP ಟ್ಯಾಗ್‌ಗಳು ಮತ್ತು ಗ್ರೋತ್ ಪ್ಲಾನ್.",
+            "script": "ಶೂಟಿಂಗ್‌ಗೆ ಸಿದ್ಧವಾದ ವೈರಲ್ ಸ್ಕ್ರಿಪ್ಟ್, ಹುಕ್‌ಗಳು, ಕ್ಯಾಮೆರಾ ಮಾರ್ಗದರ್ಶನ ಮತ್ತು ಟ್ಯಾಗ್‌ಗಳು.",
+            "title": "ಹೆಚ್ಚು ಕ್ಲಿಕ್ ತರುವ 10 ವೈರಲ್ ಶೀರ್ಷಿಕೆಗಳು, ಅಕ್ಷರ ಎಣಿಕೆ, A/B ಜೋಡಿ ಮತ್ತು ಟ್ಯಾಗ್‌ಗಳು.",
+            "thumb": "ಥಂಬ್‌ನೇಲ್ CTR ಸ್ಕೋರ್, ಬಣ್ಣ/ಸ್ಪಷ್ಟತೆ, ಮೊಬೈಲ್ ಓದುಬರಹ ಮತ್ತು 5 ನಿಖರ ಬದಲಾವಣೆಗಳು.",
+            "hook": "ಶೂಟ್ ಮೊದಲೇ ಹುಕ್ ಶಕ್ತಿ, ಡ್ರಾಪ್-ಆಫ್ ಜಾಗಗಳು, ಕಟ್/B-roll ಸಲಹೆ ಮತ್ತು ಅಂತಿಮ ಹರಿವು.",
+            "loc": "ಸ್ಕ್ರಿಪ್ಟ್ ಮತ್ತು ಶೀರ್ಷಿಕೆಗಳನ್ನು ಹೊಸ ಭಾಷೆಯ ಪ್ರೇಕ್ಷಕರಿಗೆ ಹೊಂದುವ ಪ್ಯಾಕ್ (ಆಡಿಯೋ/ವಿಡಿಯೋ ಬರುವುದಿಲ್ಲ).",
+            "battle": "ಥಂಬ್‌ನೇಲ್ + ಶೀರ್ಷಿಕೆ ಪಕ್ಕಕ್ಕಿಟ್ಟು ಮೊಬೈಲ್ ಫೀಡ್‌ನಲ್ಲಿ ಯಾವುದು ಮೊದಲು ಕ್ಲಿಕ್ ತರುತ್ತದೆ ಎಂಬ ಹೋಲಿಕೆ."
+        }
+        return descs.get(tab_key, "")
+    if "tamil" in l:
+        descs = {
+            "yt": "YouTube பார்வைகள், கருத்துகள், ஹுக்ஸ், SEO, வருமானம் & 30 நாள் வளர்ச்சித் திட்டம்.",
+            "ig": "Instagram Reels ரீச், வாட்ச்-டைம், ஆடியோ ஹுக்ஸ், கேப்ஷன் & வளர்ச்சித் திட்டம்.",
+            "tt": "TikTok முடிக்கும் விகிதம், லூப் ஹுக்ஸ், FYP டேக்ஸ் & வளர்ச்சித் திட்டம்.",
+            "script": "படப்பிடிப்புக்கு தயாரான வைரல் ஸ்கிரிப்ட், ஹுக்ஸ், கேமரா வழிகாட்டி & டேக்ஸ்.",
+            "title": "அதிக கிளிக் தரும் 10 வைரல் தலைப்புகள், எழுத்து எண்ணிக்கை, A/B ஜோடி & டேக்ஸ்.",
+            "thumb": "தம்ப்நெயில் CTR மதிப்பெண், நிறம்/தெளிவு, மொபைல் வாசிப்பு & 5 துல்லிய திருத்தங்கள்.",
+            "hook": "படப்பிடிப்புக்கு முன்பே ஹுக் மதிப்பீடு, டிராப்-ஆஃப் இடங்கள், கட்/B-roll & இறுதி ஓட்டம்.",
+            "loc": "ஸ்கிரிப்ட் மற்றும் தலைப்புகளை புதிய மொழி பார்வையாளர்களுக்கு ஏற்ப மாற்றும் பேக் (ஆடியோ/வீடியோ வராது).",
+            "battle": "தம்ப்நெயில் + தலைப்பை அருகருகே வைத்து மொபைல் ஃபீடில் எது முதலில் கிளிக் பெறும் என ஒப்பீடு."
+        }
+        return descs.get(tab_key, "")
+    descs_en = {
+        "yt": "Analyze YouTube views, comments, hooks, SEO, monetization, and a 30-day growth plan.",
+        "ig": "Audit Instagram Reels reach, retention hooks, audio fit, caption, and growth steps.",
+        "tt": "Review TikTok completion rate, loop hooks, FYP hashtags, and creator growth steps.",
+        "script": "Generate a ready-to-shoot viral script, opening hooks, camera guide, and tags.",
+        "title": "Generate 10 clickable viral titles, character counts, an A/B pair, and tags.",
+        "thumb": "Score thumbnail CTR, contrast, mobile readability, and get 5 exact fixes.",
+        "hook": "Spot hook strength, drop-off risk moments, cut/B-roll fixes, and final flow before shooting.",
+        "loc": "Adapt script, titles, and metadata for another language audience (text pack only; no audio/video).",
+        "battle": "Put thumbnail + title side by side to see which wins clicks first on a mobile feed."
+    }
+    return descs_en.get(tab_key, "")
+
 # --- 15. MAIN WORKSPACE ---
-tab_yt, tab_ig, tab_tt, tab_script, tab_title, tab_thumb = st.tabs([
+tab_yt, tab_ig, tab_tt, tab_script, tab_title, tab_thumb, tab_hook, tab_loc, tab_battle = st.tabs([
     "📺 YouTube Analyzer",
     "📸 Instagram Reels Analyzer",
     "🎵 TikTok Analyzer",
     "✍️ Viral Script Generator",
     "🏷️ Viral Title Generator",
-    "🖼️ AI Thumbnail Checker"
+    "🖼️ AI Thumbnail Checker",
+    "🪝 Hook & Retention Predictor",
+    "🌐 Localization Pack",
+    "⚔️ 5-Sec Scroll Battle"
 ])
 
+_ui_desc_lang = active_lang_for_ui if "Auto-Detect" not in report_lang else (st.session_state.yt_detected_lang or "English")
+
 with tab_yt:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("yt", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     yc1, yc2, yc3 = st.columns([3.4, 1.8, 1.8])
     with yc1:
         yt_url = st.text_input("YouTube URL", placeholder="Paste YouTube Video or Shorts Link...", label_visibility="collapsed")
@@ -1205,6 +1307,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
         st.markdown(clean_yt)
 
 with tab_ig:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("ig", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     ic1, ic2, ic3 = st.columns([3.4, 1.8, 1.8])
     with ic1:
         ig_url = st.text_input("IG URL", placeholder="Paste Instagram Reel Link...", label_visibility="collapsed")
@@ -1266,6 +1369,7 @@ Include:
         st.markdown(st.session_state.ig_report)
 
 with tab_tt:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("tt", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     tc1, tc2, tc3 = st.columns([3.4, 1.8, 1.8])
     with tc1:
         tt_url = st.text_input("TT URL", placeholder="Paste TikTok Video Link...", label_visibility="collapsed")
@@ -1327,6 +1431,7 @@ Include:
         st.markdown(st.session_state.tt_report)
 
 with tab_script:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("script", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     sc1, sc2, sc3 = st.columns([2.2, 1.2, 1.2])
     with sc1:
         script_topic = st.text_input(
@@ -1442,6 +1547,7 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
         st.markdown(st.session_state.script_report)
 
 with tab_title:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("title", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     tlc1, tlc2, tlc3 = st.columns([2.2, 1.2, 1.2])
     with tlc1:
         title_topic = st.text_input(
@@ -1570,6 +1676,7 @@ For EACH of the 10 titles, strictly format it like this:
         st.markdown(st.session_state.title_report)
 
 with tab_thumb:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("thumb", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     tc_col1, tc_col2 = st.columns([2.5, 2.5])
     with tc_col1:
         thumb_file = st.file_uploader(
@@ -1676,3 +1783,307 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
         thumb_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (thumb_title.strip() or (thumb_file.name if thumb_file else "thumb"))[:30])
         render_feedback_bar(f"thumb_{thumb_key}", f"Thumb:{thumb_title.strip() or (thumb_file.name if thumb_file else 'Image')}")
         st.markdown(st.session_state.thumb_report)
+
+with tab_hook:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("hook", _ui_desc_lang)}</div>', unsafe_allow_html=True)
+    hk1, hk2 = st.columns([2.4, 1.4])
+    with hk1:
+        hook_platform = st.selectbox(
+            "Hook Platform",
+            ["YouTube Shorts", "Instagram Reels", "YouTube Long Video", "TikTok Video"],
+            key="hook_platform_select",
+            label_visibility="collapsed"
+        )
+    with hk2:
+        hook_link = st.text_input(
+            "Hook Ref Link",
+            placeholder="🔗 Optional YouTube link...",
+            key="hook_ref_link",
+            label_visibility="collapsed"
+        )
+    hook_input = st.text_area(
+        "Hook Script or Idea",
+        placeholder="Paste your draft script or video idea here to check drop-off risks before shooting...",
+        height=115,
+        key="hook_script_input",
+        label_visibility="collapsed"
+    )
+    if "Auto-Detect" in report_lang:
+        _hl = resolve_target_language(report_lang, "", hook_input, st.session_state.yt_detected_lang, "the same language as your script/idea (English if unclear)")
+        st.caption(f"🌐 Auto: headings & report in {_hl}.")
+    else:
+        st.caption(f"🌐 Language: {report_lang}")
+
+    hkb1, hkb2 = st.columns([1.8, 3.2])
+    with hkb1:
+        run_hook = st.button("🪝 Predict Drop-Offs", key="btn_hook", type="primary", use_container_width=True)
+    with hkb2:
+        hook_status_slot = st.empty()
+
+    if run_hook:
+        if not hook_input.strip():
+            st.warning("⚠️ Please paste your script or video idea first.")
+        elif can_generate_report():
+            hook_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
+            link_lang, link_title = language_from_link(hook_link)
+            target_l = resolve_target_language(
+                report_lang, link_lang, hook_input, st.session_state.yt_detected_lang, AUTO_FALLBACK_TOPIC
+            )
+            st.session_state.hook_lang_used = target_l
+            hook_prompt = f"""
+You are a warm, encouraging human video retention & pacing advisor ("సలహాదారు" / advisor).
+Write the ENTIRE response in **{target_l}** for **{hook_platform}** ({audience_scope} audience) using simple everyday spoken words (in Telugu, use 'సలహాదారు', never 'మెంటర్').
+IMPORTANT: Write ALL section headings in **{target_l}** (not English headings unless target language is English). Keep headings short and clean.
+
+DRAFT SCRIPT / IDEA:
+{hook_input.strip()}
+{("REFERENCE VIDEO TITLE: " + link_title) if link_title else ""}
+
+Follow this exact order:
+First, write the complete **Hook Score & Options** (score out of 10 + 3 stronger opening hook lines) in full before any other section.
+Then write:
+- **Drop-Off Spots** (where viewers get bored or swipe away)
+- **Fix & Cut Ideas** (exact cut, B-roll, visual, or pacing fixes)
+- **Climax Check** (whether the payoff arrives on time)
+- **Final Flow** (short ready-to-shoot beat flow)
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_report_stream(hook_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
+                    full_text += piece
+                    report_box.markdown(full_text)
+                hook_status_slot.empty()
+                report_box.empty()
+                st.session_state.hook_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", f"Hook-{hook_platform}", hook_input.strip()[:80])
+                st.rerun()
+            except Exception as e:
+                hook_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.hook_report:
+        st.success(ui["done"])
+        if st.session_state.hook_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.hook_lang_used}")
+        st.download_button(
+            ui["download"],
+            data=st.session_state.hook_report,
+            file_name="TrendSutra_Hook_Retention_Report.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        hook_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (hook_input.strip() or "hook")[:30])
+        render_feedback_bar(f"hook_{hook_key}", f"Hook:{hook_input.strip()[:40] or 'Idea'}")
+        st.markdown(st.session_state.hook_report)
+
+with tab_loc:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("loc", _ui_desc_lang)}</div>', unsafe_allow_html=True)
+    st.caption("ℹ️ Text pack only (voiceover script, titles, description, tags) — no audio/video file is generated. Use only for your own content.")
+    lc_a, lc_b, lc_c = st.columns([1.5, 1.5, 2.0])
+    with lc_a:
+        loc_source_lang = st.selectbox(
+            "Source Language",
+            ["Auto-Detect"] + [x for x in LANGUAGES_A_TO_Z if "Auto-Detect" not in x],
+            key="loc_source_lang",
+            label_visibility="collapsed"
+        )
+    with lc_b:
+        loc_target_lang = st.selectbox(
+            "Target Language",
+            [x for x in LANGUAGES_A_TO_Z if "Auto-Detect" not in x],
+            index=6,
+            key="loc_target_lang",
+            label_visibility="collapsed"
+        )
+    with lc_c:
+        loc_link = st.text_input(
+            "Loc Ref Link",
+            placeholder="🔗 Optional YouTube link...",
+            key="loc_ref_link",
+            label_visibility="collapsed"
+        )
+    loc_input = st.text_area(
+        "Source Script or Video Details",
+        placeholder="Paste your original video script, topic, or title to localize into the target language...",
+        height=115,
+        key="loc_source_input",
+        label_visibility="collapsed"
+    )
+    st.caption(f"🌐 Headings & localized output in: {loc_target_lang}")
+
+    lcb1, lcb2 = st.columns([1.8, 3.2])
+    with lcb1:
+        run_loc = st.button("🌐 Build Localization Pack", key="btn_loc", type="primary", use_container_width=True)
+    with lcb2:
+        loc_status_slot = st.empty()
+
+    if run_loc:
+        if not loc_input.strip() and not loc_link.strip():
+            st.warning("⚠️ Please paste a script/topic or YouTube link first.")
+        elif can_generate_report():
+            loc_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
+            link_lang, link_title = language_from_link(loc_link)
+            src_l = loc_source_lang if loc_source_lang != "Auto-Detect" else (link_lang or detect_language_from_text(loc_input) or "original language")
+            st.session_state.loc_lang_used = loc_target_lang
+            loc_prompt = f"""
+You are a warm, encouraging human content localization advisor ("సలహాదారు" / advisor).
+Write the ENTIRE response in **{loc_target_lang}** (adapting from {src_l}) for a **{audience_scope}** audience using natural spoken words (in Telugu, use 'సలహాదారు', never 'మెంటర్').
+IMPORTANT: Write ALL section headings in **{loc_target_lang}** (not English headings unless target language is English). Keep headings short and clean.
+Note: This is a text-only localization pack (no audio or video file is generated).
+
+SOURCE CONTENT:
+{loc_input.strip() if loc_input.strip() else "Not provided"}
+{("REFERENCE VIDEO TITLE: " + link_title) if link_title else ""}
+
+Follow this exact order:
+First, write the complete **Voiceover Script** (natural spoken script adapted culturally for {loc_target_lang}) in full before any other section.
+Then write:
+- **Language & Culture Fit** (how idioms/examples were adapted naturally)
+- **Titles & Thumbnail Text** (3 localized titles + 3-word thumbnail text)
+- **Description & Tags** (short description + 15 tags/hashtags)
+- **Usage Note** (remind to use only on own videos + voice/edit tip)
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_report_stream(loc_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
+                    full_text += piece
+                    report_box.markdown(full_text)
+                loc_status_slot.empty()
+                report_box.empty()
+                st.session_state.loc_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", f"Localization-{loc_target_lang}", (loc_input.strip() or loc_link.strip())[:80])
+                st.rerun()
+            except Exception as e:
+                loc_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.loc_report:
+        st.success(ui["done"])
+        if st.session_state.loc_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.loc_lang_used}")
+        st.download_button(
+            ui["download"],
+            data=st.session_state.loc_report,
+            file_name="TrendSutra_Localization_Pack.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        loc_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (loc_input.strip() or loc_link.strip() or "loc")[:30])
+        render_feedback_bar(f"loc_{loc_key}", f"Loc:{loc_target_lang}")
+        st.markdown(st.session_state.loc_report)
+
+with tab_battle:
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("battle", _ui_desc_lang)}</div>', unsafe_allow_html=True)
+    bt1, bt2 = st.columns([2.5, 2.5])
+    with bt1:
+        battle_file = st.file_uploader(
+            "Upload Thumbnail Image (JPG, PNG, WEBP)",
+            type=["jpg", "jpeg", "png", "webp"],
+            key="battle_uploader"
+        )
+    with bt2:
+        battle_title_a = st.text_input(
+            "Title Option A",
+            placeholder="Title Option A (required for battle)...",
+            key="battle_title_a",
+            label_visibility="collapsed"
+        )
+        battle_title_b = st.text_input(
+            "Title Option B (Optional)",
+            placeholder="Optional Title Option B to compare side by side...",
+            key="battle_title_b",
+            label_visibility="collapsed"
+        )
+        battle_link = st.text_input(
+            "Battle Ref Link",
+            placeholder="🔗 Optional YouTube link...",
+            key="battle_ref_link",
+            label_visibility="collapsed"
+        )
+        if "Auto-Detect" in report_lang:
+            _bl = resolve_target_language(report_lang, "", f"{battle_title_a} {battle_title_b}", st.session_state.yt_detected_lang, AUTO_FALLBACK_THUMB)
+            st.caption(f"🌐 Auto: headings & report in {_bl}.")
+        else:
+            st.caption(f"🌐 Language: {report_lang}")
+        run_battle = st.button("⚔️ Run 5-Second Scroll Battle", key="btn_battle", type="primary", use_container_width=True)
+        battle_status_slot = st.empty()
+
+    if battle_file is not None:
+        st.image(battle_file, caption="Thumbnail in 5-Second Scroll Battle", width=340)
+
+    if run_battle:
+        if battle_file is None or not battle_title_a.strip():
+            st.warning("⚠️ Please upload a thumbnail image and enter Title Option A.")
+        elif can_generate_report():
+            battle_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
+            link_lang, link_title = language_from_link(battle_link)
+            target_l = resolve_target_language(
+                report_lang, link_lang, f"{battle_title_a} {battle_title_b} {link_title}", st.session_state.yt_detected_lang, AUTO_FALLBACK_THUMB
+            )
+            st.session_state.battle_lang_used = target_l
+            img_bytes = battle_file.getvalue()
+            mime_type = battle_file.type or "image/png"
+            image_part = types.Part.from_bytes(data=img_bytes, mime_type=mime_type)
+
+            battle_prompt = f"""
+You are a warm, encouraging human CTR & mobile feed advisor ("సలహాదారు" / advisor).
+Write the ENTIRE response in **{target_l}** for a **{audience_scope}** audience using simple everyday spoken words (in Telugu, use 'సలహాదారు', never 'మెంటర్').
+IMPORTANT: Write ALL section headings in **{target_l}** (not English headings unless target language is English). Keep headings short and clean.
+
+Title Option A: {battle_title_a.strip()}
+Title Option B: {battle_title_b.strip() if battle_title_b.strip() else "Not provided"}
+{("REFERENCE VIDEO TITLE: " + link_title) if link_title else ""}
+
+Follow this exact order:
+First, write the complete **Scroll Verdict** (what happens in the first 5 seconds on a mobile feed and which title + thumbnail combo wins first) in full before any other section.
+Then write:
+- **Title vs Thumbnail Fit** (whether title and thumbnail repeat words or create curiosity together)
+- **Click Friction Points** (what could make viewers scroll past)
+- **Quick Pairing Fix** (one clean tweak to title or thumbnail text)
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_multimodal_stream([battle_prompt, image_part]):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
+                    full_text += piece
+                    report_box.markdown(full_text)
+                battle_status_slot.empty()
+                report_box.empty()
+                st.session_state.battle_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", "Scroll-Battle", battle_title_a.strip()[:80])
+                st.rerun()
+            except Exception as e:
+                battle_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.battle_report:
+        st.success(ui["done"])
+        if st.session_state.battle_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.battle_lang_used}")
+        st.download_button(
+            ui["download"],
+            data=st.session_state.battle_report,
+            file_name="TrendSutra_5Sec_Scroll_Battle.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        battle_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (battle_title_a.strip() or "battle")[:30])
+        render_feedback_bar(f"battle_{battle_key}", f"Battle:{battle_title_a.strip()[:40]}")
+        st.markdown(st.session_state.battle_report)
