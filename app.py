@@ -510,18 +510,12 @@ st.markdown("""
         padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
         display: inline-flex; align-items: center; gap: 6px;
     }
-    div[data-baseweb="tab-list"] {
-        flex-wrap: wrap !important;
-        gap: 6px !important;
-        overflow-x: visible !important;
-    }
-    button[data-baseweb="tab"] {
-        height: auto !important;
-        padding: 7px 12px !important;
+    div[data-testid="stHorizontalBlock"] button[kind="secondary"],
+    div[data-testid="stHorizontalBlock"] button[kind="primary"] {
+        font-size: 0.82rem !important;
+        padding: 0.42rem 0.45rem !important;
         border-radius: 8px !important;
-        font-weight: 600 !important;
-        font-size: 0.86rem !important;
-        white-space: nowrap !important;
+        font-weight: 700 !important;
     }
     .tab-intro-box {
         background: rgba(16, 185, 129, 0.08);
@@ -561,6 +555,9 @@ for key, default in [
     ("loc_lang_used", ""),
     ("battle_report", ""),
     ("battle_lang_used", ""),
+    ("gap_report", ""),
+    ("gap_lang_used", ""),
+    ("active_tool_tab", "yt"),
     ("local_free_used", 0)
 ]:
     if key not in st.session_state:
@@ -655,7 +652,7 @@ def verify_payment_id(pid, plan="1m"):
 
 # --- 8. HOME RESET & AUTO-RETURN FROM RAZORPAY ---
 if st.query_params.get("home", "") == "1":
-    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report", "hook_report", "loc_report", "battle_report"]:
+    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report", "hook_report", "loc_report", "battle_report", "gap_report"]:
         st.session_state[r_key] = ""
     try:
         del st.query_params["home"]
@@ -1076,7 +1073,8 @@ def get_tab_description(tab_key, lang_label):
             "thumb": "మీ థంబ్‌నెయిల్ CTR స్కోర్, రంగులు, టెక్స్ట్ స్పష్టత & 5 కచ్చితమైన మార్పులు.",
             "hook": "షూట్ ముందే హుక్ బలం, ఎక్కడ బోర్ కొట్టొచ్చు, కట్/B-roll మార్పులు & ఫైనల్ ఫ్లో.",
             "loc": "ఒకే వీడియో స్క్రిప్ట్/టైటిల్స్‌ను వేరే భాష ఆడియన్స్‌కు తగ్గట్టు మార్చే ప్యాక్ (ఆడియో/వీడియో రాదు).",
-            "battle": "థంబ్‌నెయిల్ + టైటిల్ పక్కపక్కన పెట్టి మొబైల్ ఫీడ్‌లో ఏది ముందు క్లిక్ తెస్తుందో పోలిక."
+            "battle": "థంబ్‌నెయిల్ + టైటిల్ పక్కపక్కన పెట్టి మొబైల్ ఫీడ్‌లో ఏది ముందు క్లిక్ తెస్తుందో పోలిక.",
+            "gap": "మీ నిచ్‌లో ఆడియన్స్ అడుగుతున్న కానీ ఇంకా వీడియోలు రాని 5 కొత్త వైరల్ గ్యాప్ ఐడియాలు."
         }
         return descs.get(tab_key, "")
     if any(k in l for k in ["hindi", "hinglish"]):
@@ -1089,7 +1087,8 @@ def get_tab_description(tab_key, lang_label):
             "thumb": "थंबनेल CTR स्कोर, रंग/कंट्रास्ट, मोबाइल क्लैरिटी और 5 सटीक सुधार।",
             "hook": "शूट से पहले हुक स्कोर, बोरियत/ड्रॉप-ऑफ जगह, कट/B-roll सुझाव और फाइनल फ्लो।",
             "loc": "वीडियो स्क्रिप्ट व टाइटल्स को नई भाषा के दर्शकों के अनुकूल पैक (ऑडियो/वीडियो नहीं)।",
-            "battle": "थंबनेल + टाइटल साथ रखकर मोबाइल फीड में कौन पहले क्लिक लाएगा इसकी तुलना।"
+            "battle": "थंबनेल + टाइटल साथ रखकर मोबाइल फीड में कौन पहले क्लिक लाएगा इसकी तुलना।",
+            "gap": "आपके निच में दर्शक क्या पूछ रहे हैं पर वीडियो कम हैं — ऐसे 5 नए वायरल कंटेंट गैप आइडिया।"
         }
         return descs.get(tab_key, "")
     if "kannada" in l:
@@ -1102,7 +1101,8 @@ def get_tab_description(tab_key, lang_label):
             "thumb": "ಥಂಬ್‌ನೇಲ್ CTR ಸ್ಕೋರ್, ಬಣ್ಣ/ಸ್ಪಷ್ಟತೆ, ಮೊಬೈಲ್ ಓದುಬರಹ ಮತ್ತು 5 ನಿಖರ ಬದಲಾವಣೆಗಳು.",
             "hook": "ಶೂಟ್ ಮೊದಲೇ ಹುಕ್ ಶಕ್ತಿ, ಡ್ರಾಪ್-ಆಫ್ ಜಾಗಗಳು, ಕಟ್/B-roll ಸಲಹೆ ಮತ್ತು ಅಂತಿಮ ಹರಿವು.",
             "loc": "ಸ್ಕ್ರಿಪ್ಟ್ ಮತ್ತು ಶೀರ್ಷಿಕೆಗಳನ್ನು ಹೊಸ ಭಾಷೆಯ ಪ್ರೇಕ್ಷಕರಿಗೆ ಹೊಂದುವ ಪ್ಯಾಕ್ (ಆಡಿಯೋ/ವಿಡಿಯೋ ಬರುವುದಿಲ್ಲ).",
-            "battle": "ಥಂಬ್‌ನೇಲ್ + ಶೀರ್ಷಿಕೆ ಪಕ್ಕಕ್ಕಿಟ್ಟು ಮೊಬೈಲ್ ಫೀಡ್‌ನಲ್ಲಿ ಯಾವುದು ಮೊದಲು ಕ್ಲಿಕ್ ತರುತ್ತದೆ ಎಂಬ ಹೋಲಿಕೆ."
+            "battle": "ಥಂಬ್‌ನೇಲ್ + ಶೀರ್ಷಿಕೆ ಪಕ್ಕಕ್ಕಿಟ್ಟು ಮೊಬೈಲ್ ಫೀಡ್‌ನಲ್ಲಿ ಯಾವುದು ಮೊದಲು ಕ್ಲಿಕ್ ತರುತ್ತದೆ ಎಂಬ ಹೋಲಿಕೆ.",
+            "gap": "ನಿಮ್ಮ ವಿಭಾಗದಲ್ಲಿ ಪ್ರೇಕ್ಷಕರು ಹುಡುಕುತ್ತಿರುವ ಆದರೆ ವೀಡಿಯೊಗಳು ಕಡಿಮೆ ಇರುವ 5 ಹೊಸ ಗ್ಯಾಪ್ ಐಡಿಯಾಗಳು."
         }
         return descs.get(tab_key, "")
     if "tamil" in l:
@@ -1115,7 +1115,8 @@ def get_tab_description(tab_key, lang_label):
             "thumb": "தம்ப்நெயில் CTR மதிப்பெண், நிறம்/தெளிவு, மொபைல் வாசிப்பு & 5 துல்லிய திருத்தங்கள்.",
             "hook": "படப்பிடிப்புக்கு முன்பே ஹுக் மதிப்பீடு, டிராப்-ஆஃப் இடங்கள், கட்/B-roll & இறுதி ஓட்டம்.",
             "loc": "ஸ்கிரிப்ட் மற்றும் தலைப்புகளை புதிய மொழி பார்வையாளர்களுக்கு ஏற்ப மாற்றும் பேக் (ஆடியோ/வீடியோ வராது).",
-            "battle": "தம்ப்நெயில் + தலைப்பை அருகருகே வைத்து மொபைல் ஃபீடில் எது முதலில் கிளிக் பெறும் என ஒப்பீடு."
+            "battle": "தம்ப்நெயில் + தலைப்பை அருகருகே வைத்து மொபைல் ஃபீடில் எது முதலில் கிளிக் பெறும் என ஒப்பீடு.",
+            "gap": "உங்கள் பிரிவில் பார்வையாளர்கள் தேடும் ஆனால் வீடியோக்கள் குறைவாக உள்ள 5 புதிய வைரல் ஐடியாக்கள்."
         }
         return descs.get(tab_key, "")
     descs_en = {
@@ -1127,26 +1128,46 @@ def get_tab_description(tab_key, lang_label):
         "thumb": "Score thumbnail CTR, contrast, mobile readability, and get 5 exact fixes.",
         "hook": "Spot hook strength, drop-off risk moments, cut/B-roll fixes, and final flow before shooting.",
         "loc": "Adapt script, titles, and metadata for another language audience (text pack only; no audio/video).",
-        "battle": "Put thumbnail + title side by side to see which wins clicks first on a mobile feed."
+        "battle": "Put thumbnail + title side by side to see which wins clicks first on a mobile feed.",
+        "gap": "Discover 5 unanswered audience questions and untapped viral video angles in your niche."
     }
     return descs_en.get(tab_key, "")
 
 # --- 15. MAIN WORKSPACE ---
-tab_yt, tab_ig, tab_tt, tab_script, tab_title, tab_thumb, tab_hook, tab_loc, tab_battle = st.tabs([
-    "📺 YouTube Analyzer",
-    "📸 Instagram Reels Analyzer",
-    "🎵 TikTok Analyzer",
-    "✍️ Viral Script Generator",
-    "🏷️ Viral Title Generator",
-    "🖼️ AI Thumbnail Checker",
-    "🪝 Hook & Retention Predictor",
-    "🌐 Localization Pack",
-    "⚔️ 5-Sec Scroll Battle"
-])
+_ROW1_TABS = [
+    ("yt", "📺 YouTube Analyzer"),
+    ("ig", "📸 Instagram Reels"),
+    ("tt", "🎵 TikTok Analyzer"),
+    ("script", "✍️ Viral Script"),
+    ("title", "🏷️ Viral Title"),
+]
+_ROW2_TABS = [
+    ("thumb", "🖼️ Thumbnail Checker"),
+    ("hook", "🪝 Hook Predictor"),
+    ("loc", "🌐 Localization Pack"),
+    ("battle", "⚔️ 5-Sec Scroll Battle"),
+    ("gap", "💡 Content Gap Finder"),
+]
+
+_r1_cols = st.columns(5)
+for _col, (_tid, _tlabel) in zip(_r1_cols, _ROW1_TABS):
+    with _col:
+        _is_act = (st.session_state.active_tool_tab == _tid)
+        if st.button(_tlabel, key=f"nav_tab_{_tid}", type=("primary" if _is_act else "secondary"), use_container_width=True):
+            st.session_state.active_tool_tab = _tid
+            st.rerun()
+
+_r2_cols = st.columns(5)
+for _col, (_tid, _tlabel) in zip(_r2_cols, _ROW2_TABS):
+    with _col:
+        _is_act = (st.session_state.active_tool_tab == _tid)
+        if st.button(_tlabel, key=f"nav_tab_{_tid}", type=("primary" if _is_act else "secondary"), use_container_width=True):
+            st.session_state.active_tool_tab = _tid
+            st.rerun()
 
 _ui_desc_lang = active_lang_for_ui if "Auto-Detect" not in report_lang else (st.session_state.yt_detected_lang or "English")
 
-with tab_yt:
+if st.session_state.active_tool_tab == "yt":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("yt", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     yc1, yc2, yc3 = st.columns([3.4, 1.8, 1.8])
     with yc1:
@@ -1306,7 +1327,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into the target rep
                     st.toast("🙏 Feedback sent!")
         st.markdown(clean_yt)
 
-with tab_ig:
+elif st.session_state.active_tool_tab == "ig":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("ig", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     ic1, ic2, ic3 = st.columns([3.4, 1.8, 1.8])
     with ic1:
@@ -1368,7 +1389,7 @@ Include:
         render_feedback_bar(f"ig_{ig_key}", f"IG:{st.session_state.ig_report_url or 'Reel'}")
         st.markdown(st.session_state.ig_report)
 
-with tab_tt:
+elif st.session_state.active_tool_tab == "tt":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("tt", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     tc1, tc2, tc3 = st.columns([3.4, 1.8, 1.8])
     with tc1:
@@ -1430,7 +1451,7 @@ Include:
         render_feedback_bar(f"tt_{tt_key}", f"TT:{st.session_state.tt_report_url or 'Video'}")
         st.markdown(st.session_state.tt_report)
 
-with tab_script:
+elif st.session_state.active_tool_tab == "script":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("script", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     sc1, sc2, sc3 = st.columns([2.2, 1.2, 1.2])
     with sc1:
@@ -1546,7 +1567,7 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
         render_feedback_bar(f"script_{script_key}", f"Script:{script_topic.strip() or 'Topic'}")
         st.markdown(st.session_state.script_report)
 
-with tab_title:
+elif st.session_state.active_tool_tab == "title":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("title", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     tlc1, tlc2, tlc3 = st.columns([2.2, 1.2, 1.2])
     with tlc1:
@@ -1675,7 +1696,7 @@ For EACH of the 10 titles, strictly format it like this:
         render_feedback_bar(f"title_{title_key}", f"Titles:{title_topic.strip() or 'Topic'}")
         st.markdown(st.session_state.title_report)
 
-with tab_thumb:
+elif st.session_state.active_tool_tab == "thumb":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("thumb", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     tc_col1, tc_col2 = st.columns([2.5, 2.5])
     with tc_col1:
@@ -1784,7 +1805,7 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
         render_feedback_bar(f"thumb_{thumb_key}", f"Thumb:{thumb_title.strip() or (thumb_file.name if thumb_file else 'Image')}")
         st.markdown(st.session_state.thumb_report)
 
-with tab_hook:
+elif st.session_state.active_tool_tab == "hook":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("hook", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     hk1, hk2 = st.columns([2.4, 1.4])
     with hk1:
@@ -1882,7 +1903,7 @@ Then write:
         render_feedback_bar(f"hook_{hook_key}", f"Hook:{hook_input.strip()[:40] or 'Idea'}")
         st.markdown(st.session_state.hook_report)
 
-with tab_loc:
+elif st.session_state.active_tool_tab == "loc":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("loc", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     st.caption("ℹ️ Text pack only (voiceover script, titles, description, tags) — no audio/video file is generated. Use only for your own content.")
     lc_a, lc_b, lc_c = st.columns([1.5, 1.5, 2.0])
@@ -1984,7 +2005,7 @@ Then write:
         render_feedback_bar(f"loc_{loc_key}", f"Loc:{loc_target_lang}")
         st.markdown(st.session_state.loc_report)
 
-with tab_battle:
+elif st.session_state.active_tool_tab == "battle":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("battle", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     bt1, bt2 = st.columns([2.5, 2.5])
     with bt1:
@@ -2087,3 +2108,92 @@ Then write:
         battle_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (battle_title_a.strip() or "battle")[:30])
         render_feedback_bar(f"battle_{battle_key}", f"Battle:{battle_title_a.strip()[:40]}")
         st.markdown(st.session_state.battle_report)
+
+elif st.session_state.active_tool_tab == "gap":
+    st.markdown(f'<div class="tab-intro-box">{get_tab_description("gap", _ui_desc_lang)}</div>', unsafe_allow_html=True)
+    gp1, gp2 = st.columns([2.4, 1.4])
+    with gp1:
+        gap_niche = st.text_input(
+            "Niche or Channel Topic",
+            placeholder="Enter your Niche / Channel Topic (e.g., Health tips, Tech reviews, Cooking)...",
+            key="gap_niche_input",
+            label_visibility="collapsed"
+        )
+    with gp2:
+        gap_link = st.text_input(
+            "Gap Ref Link",
+            placeholder="🔗 Optional YouTube link...",
+            key="gap_ref_link",
+            label_visibility="collapsed"
+        )
+    if "Auto-Detect" in report_lang:
+        _gl = resolve_target_language(report_lang, "", gap_niche, st.session_state.yt_detected_lang, "the same language as your niche text (English if unclear)")
+        st.caption(f"🌐 Auto: headings & report in {_gl}.")
+    else:
+        st.caption(f"🌐 Language: {report_lang}")
+
+    gpb1, gpb2 = st.columns([1.8, 3.2])
+    with gpb1:
+        run_gap = st.button("💡 Find 5 Content Gaps", key="btn_gap", type="primary", use_container_width=True)
+    with gpb2:
+        gap_status_slot = st.empty()
+
+    if run_gap:
+        if not gap_niche.strip() and not gap_link.strip():
+            st.warning("⚠️ Please enter your niche/topic or a YouTube link first.")
+        elif can_generate_report():
+            gap_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
+            link_lang, link_title = language_from_link(gap_link)
+            target_l = resolve_target_language(
+                report_lang, link_lang, gap_niche, st.session_state.yt_detected_lang, AUTO_FALLBACK_TOPIC
+            )
+            st.session_state.gap_lang_used = target_l
+            gap_prompt = f"""
+You are a warm, encouraging human niche research & content gap advisor ("సలహాదారు" / advisor).
+Write the ENTIRE response in **{target_l}** for a **{audience_scope}** audience using simple everyday spoken words (in Telugu, use 'సలహాదారు', never 'మెంటర్').
+IMPORTANT: Write ALL section headings in **{target_l}** (not English headings unless target language is English). Keep headings short and clean.
+
+NICHE / TOPIC: {gap_niche.strip() if gap_niche.strip() else "Not provided"}
+{("REFERENCE VIDEO TITLE: " + link_title) if link_title else ""}
+
+Follow this exact order:
+First, write the complete **Top 5 Untapped Video Ideas** (5 high-demand questions/angles viewers search for where competition is weak, each with a clickable title and 5-second opening hook) in full before any other section.
+Then write:
+- **Audience Pain Points** (what viewers are frustrated about in existing videos)
+- **Quick Proof & Angle** (how to stand out in the first 15 seconds)
+- **Search Keywords** (10 high-intent search phrases)
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_report_stream(gap_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
+                    full_text += piece
+                    report_box.markdown(full_text)
+                gap_status_slot.empty()
+                report_box.empty()
+                st.session_state.gap_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", "Content-Gap", (gap_niche.strip() or gap_link.strip())[:80])
+                st.rerun()
+            except Exception as e:
+                gap_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.gap_report:
+        st.success(ui["done"])
+        if st.session_state.gap_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.gap_lang_used}")
+        st.download_button(
+            ui["download"],
+            data=st.session_state.gap_report,
+            file_name="TrendSutra_Content_Gap_Ideas.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        gap_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (gap_niche.strip() or gap_link.strip() or "gap")[:30])
+        render_feedback_bar(f"gap_{gap_key}", f"Gap:{(gap_niche.strip() or 'Niche')[:40]}")
+        st.markdown(st.session_state.gap_report)
