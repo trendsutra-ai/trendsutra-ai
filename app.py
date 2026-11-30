@@ -33,7 +33,6 @@ SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" "
 
 RAZORPAY_1M = "https://rzp.io/rzp/yop8jYS"
 RAZORPAY_12M = "https://rzp.io/rzp/sjonGmqw"
-HOME_URL = "https://trendsutra-ai.streamlit.app/"  # <- Home button link (change here if needed)
 
 TEMP_DOMAINS = {
     "mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com",
@@ -85,6 +84,7 @@ UI_STRINGS = {
         "free_left": "ఉచిత రిపోర్ట్‌లు మిగిలాయి",
         "free_done": "మీ 3 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి!",
         "login_for_free": "లాగిన్ అయి 3 ఉచిత రిపోర్ట్‌లు పొందండి",
+        "login_first": "🔒 దయచేసి ముందుగా పైన Gmail లేదా Email OTP తో లాగిన్ అవ్వండి (3 ఉచిత రిపోర్ట్‌ల కోసం).",
         "gen_yt": "గ్రోత్ రిపోర్ట్ తయారు చేయండి 🔍",
         "gen_ig": "Instagram రిపోర్ట్ తయారు చేయండి 🔍",
         "gen_tt": "TikTok రిపోర్ట్ తయారు చేయండి 🔍",
@@ -109,6 +109,7 @@ UI_STRINGS = {
         "free_left": "मुफ्त रिपोर्ट शेष हैं",
         "free_done": "आपकी 3 मुफ्त रिपोर्ट पूरी हो गई हैं!",
         "login_for_free": "लॉगिन करें और 3 मुफ्त रिपोर्ट पाएं",
+        "login_first": "🔒 कृपया पहले ऊपर Gmail या Email OTP से लॉगिन करें (3 मुफ्त रिपोर्ट के लिए)।",
         "gen_yt": "ग्रोथ रिपोर्ट बनाएं 🔍",
         "gen_ig": "Instagram रिपोर्ट बनाएं 🔍",
         "gen_tt": "TikTok रिपोर्ट बनाएं 🔍",
@@ -133,6 +134,7 @@ UI_STRINGS = {
         "free_left": "இலவச அறிக்கைகள் மீதமுள்ளன",
         "free_done": "உங்கள் 3 இலவச அறிக்கைகள் முடிந்துவிட்டன!",
         "login_for_free": "உள்நுழைந்து 3 இலவச அறிக்கைகளைப் பெறுங்கள்",
+        "login_first": "🔒 முதலில் மேலே Gmail அல்லது Email OTP மூலம் உள்நுழையவும் (3 இலவச அறிக்கைகளுக்கு).",
         "gen_yt": "வளர்ச்சி அறிக்கையை உருவாக்கு 🔍",
         "gen_ig": "Instagram அறிக்கையை உருவாக்கு 🔍",
         "gen_tt": "TikTok அறிக்கையை உருவாக்கு 🔍",
@@ -157,6 +159,7 @@ UI_STRINGS = {
         "free_left": "ಉಚಿತ ವರದಿಗಳು ಉಳಿದಿವೆ",
         "free_done": "ನಿಮ್ಮ 3 ಉಚಿತ ವರದಿಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ!",
         "login_for_free": "ಲಾಗಿನ್ ಮಾಡಿ 3 ಉಚಿತ ವರದಿಗಳನ್ನು ಪಡೆಯಿರಿ",
+        "login_first": "🔒 ದಯವಿಟ್ಟು ಮೊದಲು ಮೇಲೆ Gmail ಅಥವಾ Email OTP ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ (3 ಉಚಿತ ವರದಿಗಳಿಗಾಗಿ).",
         "gen_yt": "ಗ್ರೋತ್ ವರದಿ ತಯಾರಿಸಿ 🔍",
         "gen_ig": "Instagram ವರದಿ ತಯಾರಿಸಿ 🔍",
         "gen_tt": "TikTok ವರದಿ ತಯಾರಿಸಿ 🔍",
@@ -181,6 +184,7 @@ UI_STRINGS = {
         "free_left": "സൗജന്യ റിപ്പോർട്ടുകൾ ബാക്കിയുണ്ട്",
         "free_done": "നിങ്ങളുടെ 3 സൗജന്യ റിപ്പോർട്ടുകൾ പൂർത്തിയായി!",
         "login_for_free": "ലോഗിൻ ചെയ്ത് 3 സൗജന്യ റിപ്പോർട്ടുകൾ നേടുക",
+        "login_first": "🔒 ദയവായി ആദ്യം മുകളിൽ Gmail അല്ലെങ്കിൽ Email OTP വഴി ലോഗിൻ ചെയ്യുക (3 സൗജന്യ റിപ്പോർട്ടുകൾക്കായി).",
         "gen_yt": "ഗ്രോത്ത് റിപ്പോർട്ട് തയ്യാറാക്കുക 🔍",
         "gen_ig": "Instagram റിപ്പോർട്ട് തയ്യാറാക്കുക 🔍",
         "gen_tt": "TikTok റിപ്പോർട്ട് തയ്യാറാക്കുക 🔍",
@@ -205,6 +209,7 @@ UI_STRINGS = {
         "free_left": "मोफत रिपोर्ट शिल्लक आहेत",
         "free_done": "तुमचे 3 मोफत रिपोर्ट पूर्ण झाले आहेत!",
         "login_for_free": "लॉगिन करा आणि 3 मोफत रिपोर्ट मिळवा",
+        "login_first": "🔒 कृपया आधी वर Gmail किंवा Email OTP ने लॉगिन करा (3 मोफत रिपोर्टसाठी).",
         "gen_yt": "ग्रोथ रिपोर्ट तयार करा 🔍",
         "gen_ig": "Instagram रिपोर्ट तयार करा 🔍",
         "gen_tt": "TikTok रिपोर्ट तयार करा 🔍",
@@ -229,6 +234,7 @@ UI_STRINGS = {
         "free_left": "বিনামূল্যে রিপোর্ট বাকি আছে",
         "free_done": "আপনার ৩টি বিনামূল্যে রিপোর্ট শেষ হয়েছে!",
         "login_for_free": "লগইন করে ৩টি বিনামূল্যে রিপোর্ট পান",
+        "login_first": "🔒 অনুগ্রহ করে প্রথমে উপরে Gmail বা Email OTP দিয়ে লগইন করুন (৩টি বিনামূল্যে রিপোর্টের জন্য)।",
         "gen_yt": "গ্রোথ রিপোর্ট তৈরি করুন 🔍",
         "gen_ig": "Instagram রিপোর্ট তৈরি করুন 🔍",
         "gen_tt": "TikTok রিপোর্ট তৈরি করুন 🔍",
@@ -253,6 +259,7 @@ UI_STRINGS = {
         "free_left": "મફત રિપોર્ટ બાકી છે",
         "free_done": "તમારા 3 મફત રિપોર્ટ પૂરા થઈ ગયા છે!",
         "login_for_free": "લોગિન કરો અને 3 મફત રિપોર્ટ મેળવો",
+        "login_first": "🔒 કૃપા કરીને પહેલા ઉપર Gmail અથવા Email OTP થી લોગિન કરો (3 મફત રિપોર્ટ માટે).",
         "gen_yt": "ગ્રોથ રિપોર્ટ બનાવો 🔍",
         "gen_ig": "Instagram રિપોર્ટ બનાવો 🔍",
         "gen_tt": "TikTok રિપોર્ટ બનાવો 🔍",
@@ -277,6 +284,7 @@ UI_STRINGS = {
         "free_left": "ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਬਾਕੀ ਹਨ",
         "free_done": "ਤੁਹਾਡੀਆਂ 3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਪੂਰੀਆਂ ਹੋ ਗਈਆਂ ਹਨ!",
         "login_for_free": "ਲੌਗਇਨ ਕਰੋ ਅਤੇ 3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਪਾਓ",
+        "login_first": "🔒 ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਉੱਪਰ Gmail ਜਾਂ Email OTP ਰਾਹੀਂ ਲੌਗਇਨ ਕਰੋ (3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਲਈ)।",
         "gen_yt": "ਗਰੋਥ ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ 🔍",
         "gen_ig": "Instagram ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ 🔍",
         "gen_tt": "TikTok ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ 🔍",
@@ -301,6 +309,7 @@ UI_STRINGS = {
         "free_left": "ମାଗଣା ରିପୋର୍ଟ ବାକି ଅଛି",
         "free_done": "ଆପଣଙ୍କର 3ଟି ମାଗଣା ରିପୋର୍ଟ ଶେଷ ହୋଇଛି!",
         "login_for_free": "ଲଗଇନ୍ କରି 3ଟି ମାଗଣା ରିପୋର୍ଟ ପାଆନ୍ତୁ",
+        "login_first": "🔒 ଦୟାକରି ପ୍ରଥମେ ଉପରେ Gmail କିମ୍ବା Email OTP ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ (3ଟି ମାଗଣା ରିପୋର୍ଟ ପାଇଁ)।",
         "gen_yt": "ଗ୍ରୋଥ୍ ରିପୋର୍ଟ ତିଆରି କରନ୍ତୁ 🔍",
         "gen_ig": "Instagram ରିପୋର୍ଟ ତିଆରି କରନ୍ତୁ 🔍",
         "gen_tt": "TikTok ରିପୋର୍ଟ ତିଆରି କରନ୍ତୁ 🔍",
@@ -325,6 +334,7 @@ UI_STRINGS = {
         "free_left": "বিনামূলীয়া ৰিপৰ্ট বাকী আছে",
         "free_done": "আপোনাৰ ৩টা বিনামূলীয়া ৰিপৰ্ট সম্পূৰ্ণ হৈছে!",
         "login_for_free": "লগইন কৰি ৩টা বিনামূলীয়া ৰিপৰ্ট পাওক",
+        "login_first": "🔒 অনুগ্ৰহ কৰি প্ৰথমে ওপৰত Gmail বা Email OTP ৰে লগইন কৰক (৩টা বিনামূলীয়া ৰিপৰ্টৰ বাবে)।",
         "gen_yt": "গ্ৰোথ ৰিপৰ্ট তৈয়াৰ কৰক 🔍",
         "gen_ig": "Instagram ৰিপৰ্ট তৈয়াৰ কৰক 🔍",
         "gen_tt": "TikTok ৰিপৰ্ট তৈয়াৰ কৰক 🔍",
@@ -349,6 +359,7 @@ UI_STRINGS = {
         "free_left": "مفت رپورٹس باقی ہیں",
         "free_done": "آپ کی 3 مفت رپورٹس مکمل ہو گئی ہیں!",
         "login_for_free": "لاگ ان کریں اور 3 مفت رپورٹس حاصل کریں",
+        "login_first": "🔒 براہ کرم پہلے اوپر Gmail یا Email OTP سے لاگ ان کریں (3 مفت رپورٹس کے لیے)۔",
         "gen_yt": "گروتھ رپورٹ بنائیں 🔍",
         "gen_ig": "Instagram رپورٹ بنائیں 🔍",
         "gen_tt": "TikTok رپورٹ بنائیں 🔍",
@@ -373,6 +384,7 @@ UI_STRINGS = {
         "free_left": "फ्री रिपोर्ट बाचल बा",
         "free_done": "रउआ 3 गो फ्री रिपोर्ट पूरा हो गइल बा!",
         "login_for_free": "लॉगिन करीं आ 3 फ्री रिपोर्ट पाईं",
+        "login_first": "🔒 कृपया पहिले ऊपर Gmail या Email OTP से लॉगिन करीं (3 गो फ्री रिपोर्ट खातिर)।",
         "gen_yt": "ग्रोथ रिपोर्ट बनाईं 🔍",
         "gen_ig": "Instagram रिपोर्ट बनाईं 🔍",
         "gen_tt": "TikTok रिपोर्ट बनाईं 🔍",
@@ -397,6 +409,7 @@ UI_STRINGS = {
         "free_left": "Free Reports Left",
         "free_done": "Your 3 Free Reports are used!",
         "login_for_free": "Login to get 3 Free Reports",
+        "login_first": "🔒 Please login first with Gmail or Email OTP above to claim your 3 Free Reports.",
         "gen_yt": "Generate Growth Report 🔍",
         "gen_ig": "Generate Instagram Report 🔍",
         "gen_tt": "Generate TikTok Report 🔍",
@@ -425,7 +438,8 @@ def get_ui(lang_choice):
 st.markdown("""
 <style>
     [data-testid="stToolbarActions"], #MainMenu, footer, .stDeployButton { display: none !important; }
-    header[data-testid="stHeader"] { background: transparent !important; }
+    header[data-testid="stHeader"] { background: transparent !important; pointer-events: none !important; }
+    header[data-testid="stHeader"] * { pointer-events: auto !important; }
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
 
     .block-container { padding-top: 0.5rem !important; padding-bottom: 0.7rem !important; max-width: 1220px; }
@@ -441,6 +455,8 @@ st.markdown("""
         min-height: 100vh !important;
     }
     .center-banner {
+        position: relative;
+        z-index: 10;
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
         padding: 12px 18px;
         border-radius: 12px;
@@ -450,14 +466,27 @@ st.markdown("""
         text-align: center;
         color: #ffffff;
     }
-    .center-banner { position: relative; }
     .home-btn {
-        position: absolute; top: 10px; left: 12px;
-        display: inline-flex; align-items: center; gap: 5px;
-        background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981;
-        color: #6ee7b7 !important; font-size: 0.8rem; font-weight: 700;
-        padding: 4px 12px; border-radius: 999px; text-decoration: none !important;
-        transition: background 0.15s ease;
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        z-index: 9999 !important;
+        pointer-events: auto !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: rgba(16, 185, 129, 0.18);
+        border: 1.5px solid #10b981;
+        color: #6ee7b7 !important;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 999px;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        user-select: none;
+        transition: background 0.15s ease, color 0.15s ease;
     }
     .home-btn:hover { background: #10b981; color: #ffffff !important; }
     @media (max-width: 640px) { .home-btn { position: static; margin-bottom: 8px; } }
@@ -498,10 +527,13 @@ for key, default in [
     ("tt_report", ""),
     ("script_report", ""),
     ("thumb_report", ""),
+    ("title_report", ""),
     ("ig_report_url", ""),
     ("tt_report_url", ""),
     ("script_lang_used", ""),
-    ("thumb_lang_used", "")
+    ("thumb_lang_used", ""),
+    ("title_lang_used", ""),
+    ("local_free_used", 0)
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -548,6 +580,7 @@ def _bg_increment(user_id):
             pass
 
 def increment_free_used(user_id):
+    st.session_state["local_free_used"] = min(3, st.session_state.get("local_free_used", 0) + 1)
     if not SHEET_API or not user_id:
         return
     get_free_used_count.clear()
@@ -592,7 +625,15 @@ def verify_payment_id(pid, plan="1m"):
         pass
     return "ERROR"
 
-# --- 8. AUTO-RETURN FROM RAZORPAY ---
+# --- 8. HOME RESET & AUTO-RETURN FROM RAZORPAY ---
+if st.query_params.get("home", "") == "1":
+    for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report"]:
+        st.session_state[r_key] = ""
+    try:
+        del st.query_params["home"]
+    except Exception:
+        st.query_params.clear()
+
 qp_pid = st.query_params.get("razorpay_payment_id", "")
 if qp_pid and not st.session_state.pro_unlocked:
     st_res = verify_payment_id(qp_pid, plan="1m")
@@ -748,20 +789,19 @@ def get_best_models(client):
     return [
         "gemini-3.5-flash-lite",
         "gemini-3.5-flash",
-        "gemini-3.8-flash"
+        "gemini-2.5-flash"
     ]
 
 def clean_mentor_word(text):
     return text.replace("మెంటర్", "సలహాదారు").replace("స్ట్రాటజిస్ట్", "సలహాదారు")
 
-# Special marker: tells the UI "the previous partial text is discarded, a fresh attempt is starting"
 STREAM_RESET = "\x00__STREAM_RESET__\x00"
 
 def _stream_with_keys(contents, temperature=0.78):
     if not GEMINI_KEYS:
         raise RuntimeError("API Key missing in Secrets.")
     last_err = ""
-    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
     http_opts = types.HttpOptions(timeout=120000)
     need_reset = False
     for api_key in GEMINI_KEYS:
@@ -820,7 +860,9 @@ with st.sidebar:
 
     st.divider()
     st.markdown("### 💎 Pro Plans")
-    free_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    sheet_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    local_used = st.session_state.get("local_free_used", 0) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
+    free_used = min(3, max(sheet_used, local_used))
     free_left = max(0, 3 - free_used)
 
     if st.session_state.pro_unlocked:
@@ -864,6 +906,18 @@ with st.sidebar:
     st.divider()
     st.caption("📩 admin@aiengtel.com | aiengtel.com")
 
+# --- ACCESS CHECK HELPER (REQUIRES LOGIN OR PRO) ---
+def can_generate_report():
+    if st.session_state.pro_unlocked:
+        return True
+    if not st.session_state.verified_email:
+        st.warning(ui["login_first"])
+        return False
+    if free_left <= 0:
+        st.error(ui["lock_err"])
+        return False
+    return True
+
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
 def get_logo_html():
@@ -877,7 +931,7 @@ logo_html = get_logo_html()
 
 st.markdown(f"""
 <div class="center-banner">
-    <a class="home-btn" href="{HOME_URL}" target="_blank" rel="noopener">🏠 Home</a>
+    <a class="home-btn" href="?home=1" target="_self">🏠 Home</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -982,11 +1036,12 @@ def render_feedback_bar(section_key, target_label):
                 st.toast("🙏 Feedback sent!")
 
 # --- 15. MAIN WORKSPACE ---
-tab_yt, tab_ig, tab_tt, tab_script, tab_thumb = st.tabs([
+tab_yt, tab_ig, tab_tt, tab_script, tab_title, tab_thumb = st.tabs([
     "📺 YouTube Analyzer",
     "📸 Instagram Reels Analyzer",
     "🎵 TikTok Analyzer",
     "✍️ Viral Script Generator",
+    "🏷️ Viral Title Generator",
     "🖼️ AI Thumbnail Checker"
 ])
 
@@ -1002,9 +1057,7 @@ with tab_yt:
     if run_yt:
         if not yt_url.strip():
             st.warning(ui["paste_warn"])
-        elif not st.session_state.pro_unlocked and free_left <= 0:
-            st.error(ui["lock_err"])
-        else:
+        elif can_generate_report():
             vid_id = extract_youtube_id(yt_url.strip())
             if not vid_id:
                 st.error(ui["bad_link"])
@@ -1025,7 +1078,6 @@ with tab_yt:
                     pre_lang = detect_video_language(data)
                     if "Auto-Detect" in report_lang and pre_lang:
                         st.session_state.yt_detected_lang = pre_lang
-                    if "Auto-Detect" in report_lang and pre_lang:
                         lang_instruction += f" (A quick audio-tag/script check suggests the video language is likely: {pre_lang}. Confirm it from the video data below before deciding.)"
 
                     prompt = f"""
@@ -1164,9 +1216,7 @@ with tab_ig:
     if run_ig:
         if not ig_url.strip():
             st.warning(ui["paste_warn"])
-        elif not st.session_state.pro_unlocked and free_left <= 0:
-            st.error(ui["lock_err"])
-        else:
+        elif can_generate_report():
             ig_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             target_l = (st.session_state.yt_detected_lang or "Hindi or English (or detected regional language from link context)") if "Auto-Detect" in report_lang else report_lang
             ig_prompt = f"""
@@ -1227,9 +1277,7 @@ with tab_tt:
     if run_tt:
         if not tt_url.strip():
             st.warning(ui["paste_warn"])
-        elif not st.session_state.pro_unlocked and free_left <= 0:
-            st.error(ui["lock_err"])
-        else:
+        elif can_generate_report():
             tt_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             target_l = (st.session_state.yt_detected_lang or "English (or detected regional language from link context)") if "Auto-Detect" in report_lang else report_lang
             tt_prompt = f"""
@@ -1324,9 +1372,7 @@ with tab_script:
     if run_script:
         if not script_topic.strip():
             st.warning(ui["paste_warn"].replace("వీడియో లింక్", "వీడియో టాపిక్").replace("video link", "video topic"))
-        elif not st.session_state.pro_unlocked and free_left <= 0:
-            st.error(ui["lock_err"])
-        else:
+        elif can_generate_report():
             script_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             link_lang, link_title = language_from_link(script_link)
             target_l = resolve_target_language(
@@ -1395,6 +1441,134 @@ STRICTLY FOLLOW THIS STRUCTURE (Translate headings into {target_l}):
         render_feedback_bar(f"script_{script_key}", f"Script:{script_topic.strip() or 'Topic'}")
         st.markdown(st.session_state.script_report)
 
+with tab_title:
+    tlc1, tlc2, tlc3 = st.columns([2.2, 1.2, 1.2])
+    with tlc1:
+        title_topic = st.text_input(
+            "Title Topic",
+            placeholder="Enter Video Topic (e.g., కుక్క కరిస్తే ఏం చేయాలి / How to grow on YouTube)...",
+            key="title_topic_input",
+            label_visibility="collapsed"
+        )
+    with tlc2:
+        title_platform = st.selectbox(
+            "Title Platform",
+            ["YouTube Long Video", "YouTube Shorts", "Instagram Reels", "TikTok Video"],
+            key="title_platform_select",
+            label_visibility="collapsed"
+        )
+    with tlc3:
+        title_tone = st.selectbox(
+            "Title Tone",
+            ["Curiosity & Intriguing", "Emotional & Urgent", "Comedy & Relatable", "Educational & How-To", "Numbered List & Viral"],
+            key="title_tone_select",
+            label_visibility="collapsed"
+        )
+
+    tl_opt1, tl_opt2 = st.columns([2.2, 2.8])
+    with tl_opt1:
+        title_keyword = st.text_input(
+            "Must-Include Keyword (Optional)",
+            placeholder="🔑 Optional: Keyword to include in titles...",
+            key="title_keyword_input",
+            label_visibility="collapsed"
+        )
+    with tl_opt2:
+        title_link = st.text_input(
+            "Reference YouTube Link (Optional)",
+            placeholder="🔗 Optional: paste a YouTube link - title language auto-follows that video...",
+            key="title_ref_link",
+            label_visibility="collapsed"
+        )
+
+    if "Auto-Detect" in report_lang:
+        if title_link.strip():
+            st.caption("🌐 Auto: title language will follow the reference video link.")
+        else:
+            _ttl = resolve_target_language(report_lang, "", f"{title_topic} {title_keyword}", st.session_state.yt_detected_lang, "the same language as your topic (English if unclear)")
+            st.caption(f"🌐 Auto: titles will be in {_ttl}. For another language, choose it in the sidebar or paste a YouTube link above.")
+    else:
+        st.caption(f"🌐 Title language: {report_lang}")
+
+    tlb1, tlb2 = st.columns([1.8, 3.2])
+    with tlb1:
+        run_title = st.button("🏷️ Generate 10 Viral Titles", key="btn_title", type="primary", use_container_width=True)
+    with tlb2:
+        title_status_slot = st.empty()
+
+    if run_title:
+        if not title_topic.strip():
+            st.warning(ui["paste_warn"].replace("వీడియో లింక్", "వీడియో టాపిక్").replace("video link", "video topic"))
+        elif can_generate_report():
+            title_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
+            link_lang, link_title = language_from_link(title_link)
+            target_l = resolve_target_language(
+                report_lang, link_lang, f"{title_topic} {title_keyword}", st.session_state.yt_detected_lang, AUTO_FALLBACK_TOPIC
+            )
+            st.session_state.title_lang_used = target_l
+            kw_line = f"MUST-INCLUDE KEYWORD: {title_keyword.strip()}" if title_keyword.strip() else "MUST-INCLUDE KEYWORD: None specified (use high-search natural keywords)"
+            ref_line = f"REFERENCE VIDEO TITLE (for context/style): {link_title}" if link_title else ""
+
+            title_prompt = f"""
+You are a warm, encouraging, expert human YouTube & Social Media CTR & Title Strategist ("సలహాదారు" / advisor).
+Generate a comprehensive, high-CTR Viral Title Package in **{target_l}** for **{title_platform}** with a **{title_tone}** tone, targeting a **{audience_scope}** audience.
+Use simple, natural, everyday spoken words (if writing in Telugu, NEVER use the word 'మెంటర్'—use 'సలహాదారు' instead).
+
+VIDEO TOPIC: {title_topic.strip()}
+{kw_line}
+{ref_line}
+
+STRICTLY FOLLOW THIS STRUCTURE (Translate all headings and explanations into {target_l}):
+### 🏆 1. 10 High-CTR Viral Titles (Different Styles + Character Count)
+Generate 10 distinct, scroll-stopping titles covering varied proven styles (Curiosity-driven, Numbered List like "5 Mistakes...", Emotional, How-To, Urgent/Warning, Story-based).
+For EACH of the 10 titles, strictly format it like this:
+1. **[Exact Title Here]** — `(XX characters)` [Add `⚠️ >100 chars` ONLY if the title exceeds 100 characters, otherwise `✅ Search-Safe`]
+   - *Why it works:* One clear, practical line explaining the psychological hook behind this title.
+
+### 🖼️ 2. Thumbnail Text Overlays for Top 3 Titles (3 Words Max)
+- For Title #1, Title #2, and Title #3 above, provide a bold, punchy **3-word thumbnail text** that complements the title without repeating the exact same words.
+
+### ⚖️ 3. A/B Test Winner Pair
+- Pick the **2 strongest titles** from the list (Option A vs. Option B) for YouTube Test & Compare, and explain clearly which one may win for browse/home feed clicks vs. search clicks and why.
+
+### 🏷️ 4. High-Search Tags & Hashtags
+- Provide 15 high-volume searchable tags (comma-separated) and 5 trending hashtags tailored to this topic.
+"""
+            report_box = st.empty()
+            full_text = ""
+            try:
+                for piece in generate_report_stream(title_prompt):
+                    if piece == STREAM_RESET:
+                        full_text = ""
+                        continue
+                    full_text += piece
+                    report_box.markdown(full_text)
+                title_status_slot.empty()
+                report_box.empty()
+                st.session_state.title_report = full_text
+                if not st.session_state.pro_unlocked:
+                    increment_free_used(st.session_state.verified_email)
+                log_usage_to_sheet(st.session_state.verified_email or "PRO", f"Titles-{title_platform}", title_topic.strip())
+                st.rerun()
+            except Exception as e:
+                title_status_slot.empty()
+                st.error(str(e))
+
+    if st.session_state.title_report:
+        st.success(ui["done"])
+        if st.session_state.title_lang_used:
+            st.caption(f"🌐 Language: {st.session_state.title_lang_used}")
+        st.download_button(
+            ui["download"],
+            data=st.session_state.title_report,
+            file_name="TrendSutra_Viral_Titles.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+        title_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (title_topic.strip() or "titles")[:30])
+        render_feedback_bar(f"title_{title_key}", f"Titles:{title_topic.strip() or 'Topic'}")
+        st.markdown(st.session_state.title_report)
+
 with tab_thumb:
     tc_col1, tc_col2 = st.columns([2.5, 2.5])
     with tc_col1:
@@ -1431,9 +1605,7 @@ with tab_thumb:
     if run_thumb:
         if thumb_file is None:
             st.warning("⚠️ దయచేసి ముందుగా Thumbnail ఇమేజ్ అప్‌లోడ్ చేయండి. / Please upload a thumbnail image first.")
-        elif not st.session_state.pro_unlocked and free_left <= 0:
-            st.error(ui["lock_err"])
-        else:
+        elif can_generate_report():
             thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             link_lang, link_title = language_from_link(thumb_link)
             effective_title = thumb_title.strip() or link_title
@@ -1504,5 +1676,3 @@ STRICTLY FOLLOW THIS 6-SECTION STRUCTURE (Translate headings into {target_l}):
         thumb_key = re.sub(r"[^a-zA-Z0-9_-]", "_", (thumb_title.strip() or (thumb_file.name if thumb_file else "thumb"))[:30])
         render_feedback_bar(f"thumb_{thumb_key}", f"Thumb:{thumb_title.strip() or (thumb_file.name if thumb_file else 'Image')}")
         st.markdown(st.session_state.thumb_report)
-
-
