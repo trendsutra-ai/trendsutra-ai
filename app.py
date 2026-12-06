@@ -1038,17 +1038,16 @@ _doubt_lang_target = resolve_target_language(
 
 if st.session_state.ask_doubt_open:
     st.markdown('<div class="doubt-panel-box"><b>💬 Ask Doubt</b> — Ask any question about your content, script, titles, thumbnail, or growth.</div>', unsafe_allow_html=True)
-    dq_c1, dq_c2, dq_c3 = st.columns([3.6, 1.2, 0.9])
-    with dq_c1:
-        doubt_q = st.text_input(
-            "Ask Doubt Input",
-            placeholder="Type any doubt about your content, script, titles, thumbnail, or growth...",
-            key="doubt_question_input",
-            label_visibility="collapsed"
-        )
-    with dq_c2:
+    doubt_q = st.text_input(
+        "Ask Doubt Input",
+        placeholder="Type any doubt about your content, script, titles, thumbnail, or growth...",
+        key="doubt_question_input",
+        label_visibility="collapsed"
+    )
+    dq_b1, dq_b2 = st.columns([3.5, 1.2])
+    with dq_b1:
         send_doubt = st.button("Ask Doubt 💬", key="btn_ask_doubt_send", type="primary", use_container_width=True)
-    with dq_c3:
+    with dq_b2:
         if st.button("✖ Close", key="btn_ask_doubt_close", use_container_width=True):
             st.session_state.ask_doubt_open = False
             st.rerun()
