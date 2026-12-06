@@ -963,7 +963,7 @@ with st.sidebar:
     report_lang = st.selectbox(
         "🔍 Search Language (A–Z):",
         LANGUAGES_A_TO_Z,
-        index=0,
+        index=LANGUAGES_A_TO_Z.index("English"),
         label_visibility="visible"
     )
     active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
@@ -1102,7 +1102,7 @@ _doubt_lang_target = resolve_target_language(
     "",
     str(st.session_state.get("doubt_question_input", "")),
     st.session_state.yt_detected_lang,
-    "the same language as the user's question or selected UI language (Telugu if Telugu, otherwise English)"
+    "English (or the same language if the user explicitly writes in another Indian language)"
 )
 
 send_doubt = False
@@ -1135,10 +1135,20 @@ else:
     with dl2_right:
         if st.button("✖ Close Doubt", key="btn_close_ask_doubt", use_container_width=True):
             st.session_state.ask_doubt_open = False
+            st.session_state.doubt_history = []
+            st.session_state["doubt_question_input"] = ""
             st.rerun()
 
     if send_doubt and doubt_q.strip():
-        if not st.session_state.pro_unlocked and free_left <= 0:
+        if not st.session_state.verified_email and not st.session_state.pro_unlocked:
+            login_req_msg = (
+                "🔒 దయచేసి ముందుగా Gmail లేదా Email OTP తో లాగిన్ అవ్వండి (లేదా ఎడమ వైపు **Pro Plan** తీసుకోండి)."
+                if ("telugu" in _doubt_lang_target.lower() or "tenglish" in _doubt_lang_target.lower())
+                else "🔒 Please login first with Gmail or Email OTP above (or upgrade to a **Pro Plan** on the left) to use Ask Doubt."
+            )
+            st.session_state.doubt_history.append(("user", doubt_q.strip()))
+            st.session_state.doubt_history.append(("assistant", login_req_msg))
+        elif not st.session_state.pro_unlocked and free_left <= 0:
             pro_msg = (
                 "🔒 మీ 20 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి! Ask Doubt వాడటానికి ఎడమ వైపు **Pro Plan (₹99/నెల లేదా ₹999/సంవత్సరం)** తీసుకోండి."
                 if ("telugu" in _doubt_lang_target.lower() or "tenglish" in _doubt_lang_target.lower())
@@ -1150,7 +1160,7 @@ else:
             ctx_label, ctx_text = get_active_report_context()
             doubt_prompt = f"""
 You are **Ask Doubt**, a helpful, clear social media content & growth advisor ("సలహాదారు" / advisor).
-Answer the user's question or doubt directly, accurately, and practically in **{_doubt_lang_target}** for a **{audience_scope}** audience.
+Default language is **English**. Respond in **{_doubt_lang_target}** directly, accurately, and practically for a **{audience_scope}** audience. Only use another language if selected or clearly requested/detected.
 If writing in Telugu, use simple spoken words and use 'సలహాదారు', never 'మెంటర్'.
 
 Current Tool Context ({ctx_label}):
@@ -1622,7 +1632,7 @@ _typed_sample = " ".join([
     str(st.session_state.get("gap_niche_input", ""))
 ])
 _auto_guessed_desc_lang = detect_language_from_text(_typed_sample) or st.session_state.yt_detected_lang or "English"
-_ui_desc_lang = active_lang_for_ui if "Auto-Detect" not in report_lang else _auto_guessed_desc_lang
+_ui_desc_lang = report_lang if "Auto-Detect" not in report_lang else _auto_guessed_desc_lang
 
 if st.session_state.active_tool_tab == "yt":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("yt", _ui_desc_lang)}</div>', unsafe_allow_html=True)
@@ -2189,7 +2199,7 @@ elif st.session_state.active_tool_tab == "thumb":
 
     if run_thumb:
         if thumb_file is None:
-            st.warning("⚠️ దయచేసి ముందుగా Thumbnail ఇమేజ్ అప్‌లోడ్ చేయండి. / Please upload a thumbnail image first.")
+            st.warning("⚠️ Please upload a thumbnail image first.")
         elif can_generate_report():
             thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             link_lang, link_title = language_from_link(thumb_link)
