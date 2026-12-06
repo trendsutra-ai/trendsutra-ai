@@ -1,52 +1,62 @@
+import os
+import re
+import time
+import random
+import base64
+import smtplib
+import threading
+from datetime import datetime
+from email.mime.text import MIMEText
+
+import requests
 import streamlit as st
 from google import genai
 from google.genai import types
 from googleapiclient.discovery import build
-import re
-import os
-import base64
-import requests
-import random
-import smtplib
-from email.mime.text import MIMEText
-from datetime import datetime
-import threading
 
 # --- 1. PAGE CONFIG ---
-page_icon = "logo.png" if os.path.exists("logo.png") else "📊"
-st.set_page_config(page_title="TrendSutra AI - 1 AI • 1 India", page_icon=page_icon, layout="wide")
+st.set_page_config(
+    page_title="TrendSutra AI — 1 AI • 1 India",
+    page_icon="logo.png" if os.path.exists("logo.png") else "🚀",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
-# --- 2. LOAD SECRETS ---
+# --- 2. SECRETS & CONFIG ---
+def get_secret(key, default=""):
+    try:
+        return st.secrets.get(key, default)
+    except Exception:
+        return default
+
 GEMINI_KEYS = [
-    str(st.secrets.get("GEMINI_API_KEY_4", "")).strip(),
-    str(st.secrets.get("GEMINI_API_KEY_3", "")).strip(),
-    str(st.secrets.get("GEMINI_API_KEY_2", "")).strip(),
-    str(st.secrets.get("GEMINI_API_KEY", "")).strip(),
+    k for k in [
+        get_secret("GEMINI_API_KEY"),
+        get_secret("GEMINI_API_KEY_2"),
+        get_secret("GEMINI_API_KEY_3"),
+        get_secret("GEMINI_API_KEY_4"),
+    ] if k
 ]
-GEMINI_KEYS = [k for k in GEMINI_KEYS if k]
-
-YOUTUBE_KEY = str(st.secrets.get("YOUTUBE_API_KEY", "")).strip()
-SHEET_API = str(st.secrets.get("GOOGLE_SHEET_API", "")).strip()
-OWNER_CODE = str(st.secrets.get("OWNER_SECRET_CODE", "")).strip()
-SENDER_EMAIL = str(st.secrets.get("SENDER_EMAIL", "")).strip()
-SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" ", "")
-
-RAZORPAY_1M = "https://rzp.io/rzp/yop8jYS"
-RAZORPAY_12M = "https://rzp.io/rzp/sjonGmqw"
+YOUTUBE_KEY = get_secret("YOUTUBE_API_KEY")
+SHEET_API = get_secret("SHEET_API_URL")
+OWNER_CODE = get_secret("OWNER_BYPASS_CODE")
+SENDER_EMAIL = get_secret("SENDER_EMAIL")
+SENDER_PASS = get_secret("SENDER_APP_PASSWORD")
+RAZORPAY_1M = get_secret("RAZORPAY_1M_LINK", "https://rzp.io/rzp/O1o2u0f")
+RAZORPAY_12M = get_secret("RAZORPAY_12M_LINK", "https://rzp.io/rzp/W56Y9W4r")
 
 TEMP_DOMAINS = {
-    "mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com",
-    "yopmail.com", "throwawaymail.com", "fakeinbox.com", "trashmail.com",
-    "getnada.com", "temp-mail.org", "dispostable.com", "maildrop.cc"
+    "mailinator.com", "guerrillamail.com", "tempmail.com", "10minutemail.com",
+    "yopmail.com", "throwawaymail.com", "sharklasers.com", "getnada.com"
 }
 
-# --- 3. A-TO-Z LANGUAGES & UI TRANSLATIONS ---
+# --- 3. A-Z LANGUAGES & UI TRANSLATIONS ---
 LANGUAGES_A_TO_Z = [
-    "Auto-Detect Video Language",
+    "Auto-Detect (Video Language)",
     "Assamese (অসমীয়া)",
     "Bengali (বাংলা)",
     "Bhojpuri (भोजपुरी)",
-    "Bodo (बर')",
+    "Bodo (बड़ो)",
     "Dogri (डोगरी)",
     "English",
     "Gujarati (ગુજરાતી)",
@@ -64,7 +74,7 @@ LANGUAGES_A_TO_Z = [
     "Punjabi (ਪੰਜਾਬੀ)",
     "Sanskrit (संस्कृतम्)",
     "Santali (ᱥᱟᱱᱛᱟᱲᱤ)",
-    "Sindhi (سنڌي)",
+    "Sindhi (सिन्धी)",
     "Tamil (தமிழ்)",
     "Telugu (తెలుగు)",
     "Tenglish (Telugu + English)",
@@ -72,399 +82,108 @@ LANGUAGES_A_TO_Z = [
 ]
 
 UI_STRINGS = {
+    "English": {
+        "email_ph": "Enter your Gmail / Email...",
+        "send_otp": "Send OTP 📩",
+        "otp_ph": "Enter 4-digit OTP",
+        "verify_btn": "Verify & Unlock ✅",
+        "gen_yt": "🚀 Generate Report",
+        "gen_ig": "🚀 Generate Reel Report",
+        "gen_tt": "🚀 Generate TikTok Report",
+        "fetching": "⏳ Fetching video data...",
+        "generating": "🤖 AI generating report...",
+        "done": "✅ Growth Report Ready!",
+        "download": "📥 Download Report (.txt)",
+        "free_left": "Free Reports Left",
+        "free_done": "20 Free Reports Used!",
+        "login_for_free": "Login to get 20 Free Reports",
+        "login_first": "🔐 Please login with Gmail or Email OTP above to get your 20 Free Reports!",
+        "lock_err": "🔒 Your 20 Free Reports are used! Please unlock a Pro Plan on the left.",
+        "paste_warn": "⚠️ Please paste a valid video link first.",
+        "bad_link": "❌ Could not read Video ID. Please paste a valid YouTube link.",
+        "no_data": "❌ Could not fetch video details. Make sure the video is Public.",
+        "otp_sent": "OTP sent! Check your Inbox/Spam.",
+        "otp_err": "❌ Wrong OTP! Please try again.",
+        "invalid_email": "❌ Please enter a valid email address.",
+        "temp_email": "🚫 Temporary emails are not allowed."
+    },
     "Telugu": {
-        "email_ph": "మీ Email ID ఎంటర్ చేయండి...",
+        "email_ph": "మీ Gmail / Email నమోదు చేయండి...",
         "send_otp": "OTP పంపండి 📩",
-        "otp_sent": "కి 4-అంకెల OTP పంపబడింది! ఇన్‌బాక్స్ / Spam చెక్ చేయండి.",
-        "otp_ph": "4-అంకెల OTP",
-        "verify_btn": "OTP నిర్ధారించండి ✅",
-        "otp_err": "❌ తప్పు OTP! దయచేసి మళ్ళీ చెక్ చేయండి.",
-        "invalid_email": "❌ సరైన Email ID ఎంటర్ చేయండి.",
-        "temp_email": "❌ తాత్కాలిక ఈమెయిల్ అనుమతించబడదు.",
+        "otp_ph": "4 అంకెల OTP నమోదు చేయండి",
+        "verify_btn": "వెరిఫై చేయండి ✅",
+        "gen_yt": "🚀 రిపోర్ట్ తయారు చేయండి",
+        "gen_ig": "🚀 రీల్ రిపోర్ట్ తయారు చేయండి",
+        "gen_tt": "🚀 టిక్‌టాక్ రిపోర్ట్ తయారు చేయండి",
+        "fetching": "⏳ వీడియో వివరాలు తీసుకుంటోంది...",
+        "generating": "🤖 AI రిపోర్ట్ తయారు చేస్తోంది...",
+        "done": "✅ గ్రోత్ రిపోర్ట్ సిద్ధంగా ఉంది!",
+        "download": "📥 రిపోర్ట్ డౌన్‌లోడ్ (.txt)",
         "free_left": "ఉచిత రిపోర్ట్‌లు మిగిలాయి",
-        "free_done": "మీ 3 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి!",
-        "login_for_free": "లాగిన్ అయి 3 ఉచిత రిపోర్ట్‌లు పొందండి",
-        "login_first": "🔒 దయచేసి ముందుగా పైన Gmail లేదా Email OTP తో లాగిన్ అవ్వండి (3 ఉచిత రిపోర్ట్‌ల కోసం).",
-        "gen_yt": "గ్రోత్ రిపోర్ట్ తయారు చేయండి 🔍",
-        "gen_ig": "Instagram రిపోర్ట్ తయారు చేయండి 🔍",
-        "gen_tt": "TikTok రిపోర్ట్ తయారు చేయండి 🔍",
-        "fetching": "🔄 వీడియో వివరాలు & కామెంట్లు సేకరిస్తోంది... ⏳",
-        "generating": "⚡ రిపోర్ట్ తయారవుతోంది... ⏳",
-        "done": "✅ గ్రోత్ ఆడిట్ రిపోర్ట్ సిద్ధమైంది!",
-        "download": "📥 పూర్తి రిపోర్ట్ డౌన్‌లోడ్ చేయండి (.txt)",
-        "paste_warn": "దయచేసి వీడియో లింక్ పేస్ట్ చేయండి.",
-        "lock_err": "🔒 మీ 3 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి! అన్‌లిమిటెడ్ కోసం ఎడమ వైపు Pro Plan తీసుకోండి.",
-        "bad_link": "❌ సరైన వీడియో లింక్ ఇవ్వండి.",
-        "no_data": "❌ వీడియో వివరాలు పొందలేకపోయాము. Public లో ఉందో లేదో చూడండి."
+        "free_done": "20 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి!",
+        "login_for_free": "20 ఉచిత రిపోర్ట్‌ల కోసం లాగిన్ చేయండి",
+        "login_first": "🔐 మీ 20 ఉచిత రిపోర్ట్‌ల కోసం పైన Gmail లేదా Email OTP తో లాగిన్ చేయండి!",
+        "lock_err": "🔒 మీ 20 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి! ఎడమ వైపు Pro ప్లాన్ తీసుకోండి.",
+        "paste_warn": "⚠️ దయచేసి ముందుగా వీడియో లింక్ పేస్ట్ చేయండి.",
+        "bad_link": "❌ వీడియో ID దొరకలేదు. సరైన YouTube లింక్ ఇవ్వండి.",
+        "no_data": "❌ వీడియో వివరాలు రాలేదు. వీడియో Public లో ఉందో లేదో చూడండి.",
+        "otp_sent": "కు OTP పంపబడింది! Inbox/Spam చూడండి.",
+        "otp_err": "❌ తప్పు OTP! మళ్ళీ ప్రయత్నించండి.",
+        "invalid_email": "❌ సరైన Email నమోదు చేయండి.",
+        "temp_email": "🚫 టెంపరరీ Email అనుమతించబడదు."
     },
     "Hindi": {
-        "email_ph": "अपना Email ID दर्ज करें...",
+        "email_ph": "अपना Gmail / Email दर्ज करें...",
         "send_otp": "OTP भेजें 📩",
-        "otp_sent": "पर 4-अंकों का OTP भेजा गया है! इनबॉक्स / स्पैम देखें।",
-        "otp_ph": "4-अंकों का OTP",
-        "verify_btn": "OTP सत्यापित करें ✅",
-        "otp_err": "❌ गलत OTP! कृपया पुनः जांचें।",
-        "invalid_email": "❌ सही Email ID दर्ज करें।",
-        "temp_email": "❌ अस्थायी ईमेल मान्य नहीं है।",
-        "free_left": "मुफ्त रिपोर्ट शेष हैं",
-        "free_done": "आपकी 3 मुफ्त रिपोर्ट पूरी हो गई हैं!",
-        "login_for_free": "लॉगिन करें और 3 मुफ्त रिपोर्ट पाएं",
-        "login_first": "🔒 कृपया पहले ऊपर Gmail या Email OTP से लॉगिन करें (3 मुफ्त रिपोर्ट के लिए)।",
-        "gen_yt": "ग्रोथ रिपोर्ट बनाएं 🔍",
-        "gen_ig": "Instagram रिपोर्ट बनाएं 🔍",
-        "gen_tt": "TikTok रिपोर्ट बनाएं 🔍",
-        "fetching": "🔄 वीडियो विवरण और कमेंट्स लिए जा रहे हैं... ⏳",
-        "generating": "⚡ रिपोर्ट तैयार हो रही है... ⏳",
-        "done": "✅ ग्रोथ ऑडिट रिपोर्ट तैयार है!",
-        "download": "📥 पूरी रिपोर्ट डाउनलोड करें (.txt)",
-        "paste_warn": "कृपया वीडियो लिंक पेस्ट करें।",
-        "lock_err": "🔒 आपकी 3 मुफ्त रिपोर्ट पूरी हो गई हैं! अनलिमिटेड के लिए Pro Plan लें।",
-        "bad_link": "❌ सही वीडियो लिंक दर्ज करें।",
-        "no_data": "❌ वीडियो डेटा नहीं मिल सका। जांचें कि वीडियो Public है।"
-    },
-    "Tamil": {
-        "email_ph": "உங்கள் Email ID ஐ உள்ளிடவும்...",
-        "send_otp": "OTP அனுப்பு 📩",
-        "otp_sent": "க்கு 4-இலக்க OTP அனுப்பப்பட்டுள்ளது! Inbox / Spam பார்க்கவும்.",
-        "otp_ph": "4-இலக்க OTP",
-        "verify_btn": "OTP சரிபார் ✅",
-        "otp_err": "❌ தவறான OTP! மீண்டும் சரிபார்க்கவும்.",
-        "invalid_email": "❌ சரியான Email ID ஐ உள்ளிடவும்.",
-        "temp_email": "❌ தற்காலிக மின்னஞ்சல் அனுமதிக்கப்படாது.",
-        "free_left": "இலவச அறிக்கைகள் மீதமுள்ளன",
-        "free_done": "உங்கள் 3 இலவச அறிக்கைகள் முடிந்துவிட்டன!",
-        "login_for_free": "உள்நுழைந்து 3 இலவச அறிக்கைகளைப் பெறுங்கள்",
-        "login_first": "🔒 முதலில் மேலே Gmail அல்லது Email OTP மூலம் உள்நுழையவும் (3 இலவச அறிக்கைகளுக்கு).",
-        "gen_yt": "வளர்ச்சி அறிக்கையை உருவாக்கு 🔍",
-        "gen_ig": "Instagram அறிக்கையை உருவாக்கு 🔍",
-        "gen_tt": "TikTok அறிக்கையை உருவாக்கு 🔍",
-        "fetching": "🔄 வீடியோ விவரங்கள் சேகரிக்கப்படுகின்றன... ⏳",
-        "generating": "⚡ அறிக்கை உருவாக்கப்படுகிறது... ⏳",
-        "done": "✅ வளர்ச்சி அறிக்கை தயாராகிவிட்டது!",
-        "download": "📥 முழு அறிக்கையைப் பதிவிறக்கவும் (.txt)",
-        "paste_warn": "வீடியோ இணைப்பை ஒட்டவும்.",
-        "lock_err": "🔒 உங்கள் 3 இலவச அறிக்கைகள் முடிந்துவிட்டன! Pro Plan பெறவும்.",
-        "bad_link": "❌ சரியான வீடியோ இணைப்பை வழங்கவும்.",
-        "no_data": "❌ வீடியோ விவரங்களைப் பெற முடியவில்லை."
-    },
-    "Kannada": {
-        "email_ph": "ನಿಮ್ಮ Email ID ನಮೂದಿಸಿ...",
-        "send_otp": "OTP ಕಳುಹಿಸಿ 📩",
-        "otp_sent": "ಗೆ 4-ಅಂಕಿಯ OTP ಕಳುಹಿಸಲಾಗಿದೆ! ಇನ್‌ಬಾಕ್ಸ್ / ಸ್ಪ್ಯಾಮ್ ಪರಿಶೀಲಿಸಿ.",
-        "otp_ph": "4-ಅಂಕಿಯ OTP",
-        "verify_btn": "OTP ದೃಢೀಕರಿಸಿ ✅",
-        "otp_err": "❌ ತಪ್ಪಾದ OTP! ದಯವಿಟ್ಟು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.",
-        "invalid_email": "❌ ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.",
-        "temp_email": "❌ ತಾತ್ಕಾಲಿಕ ಇಮೇಲ್ ಅನುಮತಿಸಲಾಗುವುದಿಲ್ಲ.",
-        "free_left": "ಉಚಿತ ವರದಿಗಳು ಉಳಿದಿವೆ",
-        "free_done": "ನಿಮ್ಮ 3 ಉಚಿತ ವರದಿಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ!",
-        "login_for_free": "ಲಾಗಿನ್ ಮಾಡಿ 3 ಉಚಿತ ವರದಿಗಳನ್ನು ಪಡೆಯಿರಿ",
-        "login_first": "🔒 ದಯವಿಟ್ಟು ಮೊದಲು ಮೇಲೆ Gmail ಅಥವಾ Email OTP ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ (3 ಉಚಿತ ವರದಿಗಳಿಗಾಗಿ).",
-        "gen_yt": "ಗ್ರೋತ್ ವರದಿ ತಯಾರಿಸಿ 🔍",
-        "gen_ig": "Instagram ವರದಿ ತಯಾರಿಸಿ 🔍",
-        "gen_tt": "TikTok ವರದಿ ತಯಾರಿಸಿ 🔍",
-        "fetching": "🔄 ವೀಡಿಯೊ ವಿವರಗಳನ್ನು ಸಂಗ್ರಹಿಸಲಾಗುತ್ತಿದೆ... ⏳",
-        "generating": "⚡ ವರದಿ ಸಿದ್ಧವಾಗುತ್ತಿದೆ... ⏳",
-        "done": "✅ ಗ್ರೋತ್ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ!",
-        "download": "📥 ಪೂರ್ಣ ವರದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (.txt)",
-        "paste_warn": "ದಯವಿಟ್ಟು ವೀಡಿಯೊ ಲಿಂಕ್ ಅಂಟಿಸಿ.",
-        "lock_err": "🔒 ನಿಮ್ಮ 3 ಉಚಿತ ವರದಿಗಳು ಮುಗಿದಿವೆ! Pro Plan ತೆಗೆದುಕೊಳ್ಳಿ.",
-        "bad_link": "❌ ಸರಿಯಾದ ವೀಡಿಯೊ ಲಿಂಕ್ ನೀಡಿ.",
-        "no_data": "❌ ವೀಡಿಯೊ ವಿವರಗಳನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
-    },
-    "Malayalam": {
-        "email_ph": "നിങ്ങളുടെ Email ID നൽകുക...",
-        "send_otp": "OTP അയയ്ക്കുക 📩",
-        "otp_sent": "ലേക്ക് 4-അക്ക OTP അയച്ചിട്ടുണ്ട്! ഇൻബോക്സ് / സ്പാം പരിശോധിക്കുക.",
-        "otp_ph": "4-അക്ക OTP",
-        "verify_btn": "OTP സ്ഥിരീകരിക്കുക ✅",
-        "otp_err": "❌ തെറ്റായ OTP! വീണ്ടും പരിശോധിക്കുക.",
-        "invalid_email": "❌ ശരിയായ Email ID നൽകുക.",
-        "temp_email": "❌ താൽക്കാലിക ഇമെയിൽ അനുവദനീയമല്ല.",
-        "free_left": "സൗജന്യ റിപ്പോർട്ടുകൾ ബാക്കിയുണ്ട്",
-        "free_done": "നിങ്ങളുടെ 3 സൗജന്യ റിപ്പോർട്ടുകൾ പൂർത്തിയായി!",
-        "login_for_free": "ലോഗിൻ ചെയ്ത് 3 സൗജന്യ റിപ്പോർട്ടുകൾ നേടുക",
-        "login_first": "🔒 ദയവായി ആദ്യം മുകളിൽ Gmail അല്ലെങ്കിൽ Email OTP വഴി ലോഗിൻ ചെയ്യുക (3 സൗജന്യ റിപ്പോർട്ടുകൾക്കായി).",
-        "gen_yt": "ഗ്രോത്ത് റിപ്പോർട്ട് തയ്യാറാക്കുക 🔍",
-        "gen_ig": "Instagram റിപ്പോർട്ട് തയ്യാറാക്കുക 🔍",
-        "gen_tt": "TikTok റിപ്പോർട്ട് തയ്യാറാക്കുക 🔍",
-        "fetching": "🔄 വീഡിയോ വിവരങ്ങൾ ശേഖരിക്കുന്നു... ⏳",
-        "generating": "⚡ റിപ്പോർട്ട് തയ്യാറാകുന്നു... ⏳",
-        "done": "✅ ഗ്രോത്ത് റിപ്പോർട്ട് തയ്യാറായി!",
-        "download": "📥 പൂർണ്ണ റിപ്പോർട്ട് ഡൗൺലോഡ് ചെയ്യുക (.txt)",
-        "paste_warn": "ദയവായി വീഡിയോ ലിങ്ക് പേസ്റ്റ് ചെയ്യുക.",
-        "lock_err": "🔒 നിങ്ങളുടെ 3 സൗജന്യ റിപ്പോർട്ടുകൾ തീർന്നു! Pro Plan എടുക്കുക.",
-        "bad_link": "❌ ശരിയായ വീഡിയോ ലിങ്ക് നൽകുക.",
-        "no_data": "❌ വീഡിയോ വിവരങ്ങൾ ലഭ്യമായില്ല."
-    },
-    "Marathi": {
-        "email_ph": "तुमचा Email ID टाका...",
-        "send_otp": "OTP पाठवा 📩",
-        "otp_sent": "वर 4-अंकी OTP पाठवला आहे! इनबॉक्स / स्पॅम तपासा.",
-        "otp_ph": "4-अंकी OTP",
-        "verify_btn": "OTP सत्यापित करा ✅",
-        "otp_err": "❌ चुकीचा OTP! कृपया पुन्हा तपासा.",
-        "invalid_email": "❌ योग्य Email ID टाका.",
-        "temp_email": "❌ तात्पुरता ईमेल चालणार नाही.",
-        "free_left": "मोफत रिपोर्ट शिल्लक आहेत",
-        "free_done": "तुमचे 3 मोफत रिपोर्ट पूर्ण झाले आहेत!",
-        "login_for_free": "लॉगिन करा आणि 3 मोफत रिपोर्ट मिळवा",
-        "login_first": "🔒 कृपया आधी वर Gmail किंवा Email OTP ने लॉगिन करा (3 मोफत रिपोर्टसाठी).",
-        "gen_yt": "ग्रोथ रिपोर्ट तयार करा 🔍",
-        "gen_ig": "Instagram रिपोर्ट तयार करा 🔍",
-        "gen_tt": "TikTok रिपोर्ट तयार करा 🔍",
-        "fetching": "🔄 व्हिडिओ माहिती गोळा केली जात आहे... ⏳",
-        "generating": "⚡ रिपोर्ट तयार होत आहे... ⏳",
-        "done": "✅ ग्रोथ ऑडिट रिपोर्ट तयार आहे!",
-        "download": "📥 संपूर्ण रिपोर्ट डाउनलोड करा (.txt)",
-        "paste_warn": "कृपया व्हिडिओ लिंक पेस्ट करा.",
-        "lock_err": "🔒 तुमचे 3 मोफत रिपोर्ट संपले आहेत! Pro Plan घ्या.",
-        "bad_link": "❌ योग्य व्हिडिओ लिंक द्या.",
-        "no_data": "❌ व्हिडिओ माहिती मिळू शकली नाही."
-    },
-    "Bengali": {
-        "email_ph": "আপনার Email ID লিখুন...",
-        "send_otp": "OTP পাঠান 📩",
-        "otp_sent": "-এ 4-অঙ্কের OTP পাঠানো হয়েছে! ইনবক্স / স্প্যাম দেখুন।",
-        "otp_ph": "4-অঙ্কের OTP",
-        "verify_btn": "OTP যাচাই করুন ✅",
-        "otp_err": "❌ ভুল OTP! অনুগ্রহ করে আবার দেখুন।",
-        "invalid_email": "❌ সঠিক Email ID লিখুন।",
-        "temp_email": "❌ অস্থায়ী ইমেল গ্রহণযোগ্য নয়।",
-        "free_left": "বিনামূল্যে রিপোর্ট বাকি আছে",
-        "free_done": "আপনার ৩টি বিনামূল্যে রিপোর্ট শেষ হয়েছে!",
-        "login_for_free": "লগইন করে ৩টি বিনামূল্যে রিপোর্ট পান",
-        "login_first": "🔒 অনুগ্রহ করে প্রথমে উপরে Gmail বা Email OTP দিয়ে লগইন করুন (৩টি বিনামূল্যে রিপোর্টের জন্য)।",
-        "gen_yt": "গ্রোথ রিপোর্ট তৈরি করুন 🔍",
-        "gen_ig": "Instagram রিপোর্ট তৈরি করুন 🔍",
-        "gen_tt": "TikTok রিপোর্ট তৈরি করুন 🔍",
-        "fetching": "🔄 ভিডিওর তথ্য সংগ্রহ করা হচ্ছে... ⏳",
-        "generating": "⚡ রিপোর্ট তৈরি হচ্ছে... ⏳",
-        "done": "✅ গ্রোথ অডিট রিপোর্ট তৈরি হয়েছে!",
-        "download": "📥 সম্পূর্ণ রিপোর্ট ডাউনলোড করুন (.txt)",
-        "paste_warn": "অনুগ্রহ করে ভিডিও লিংক পেস্ট করুন।",
-        "lock_err": "🔒 আপনার ৩টি ফ্রি রিপোর্ট শেষ! আনলিমিটেডের জন্য Pro Plan নিন।",
-        "bad_link": "❌ সঠিক ভিডিও লিংক দিন।",
-        "no_data": "❌ ভিডিওর তথ্য পাওয়া যায়নি।"
-    },
-    "Gujarati": {
-        "email_ph": "તમારું Email ID દાખલ કરો...",
-        "send_otp": "OTP મોકલો 📩",
-        "otp_sent": "પર 4-અંકનો OTP મોકલવામાં આવ્યો છે! ઇનબોક્સ / સ્પામ તપાસો.",
-        "otp_ph": "4-અંકનો OTP",
-        "verify_btn": "OTP ચકાસો ✅",
-        "otp_err": "❌ ખોટો OTP! કૃપા કરીને ફરી તપાસો.",
-        "invalid_email": "❌ સાચું Email ID દાખલ કરો.",
-        "temp_email": "❌ કામચલાઉ ઇમેઇલ માન્ય નથી.",
-        "free_left": "મફત રિપોર્ટ બાકી છે",
-        "free_done": "તમારા 3 મફત રિપોર્ટ પૂરા થઈ ગયા છે!",
-        "login_for_free": "લોગિન કરો અને 3 મફત રિપોર્ટ મેળવો",
-        "login_first": "🔒 કૃપા કરીને પહેલા ઉપર Gmail અથવા Email OTP થી લોગિન કરો (3 મફત રિપોર્ટ માટે).",
-        "gen_yt": "ગ્રોથ રિપોર્ટ બનાવો 🔍",
-        "gen_ig": "Instagram રિપોર્ટ બનાવો 🔍",
-        "gen_tt": "TikTok રિપોર્ટ બનાવો 🔍",
-        "fetching": "🔄 વિડિયો વિગતો મેળવવામાં આવી રહી છે... ⏳",
-        "generating": "⚡ રિપોર્ટ તૈયાર થઈ રહ્યો છે... ⏳",
-        "done": "✅ ગ્રોથ ઓડિટ રિપોર્ટ તૈયાર છે!",
-        "download": "📥 સંપૂર્ણ રિપોર્ટ ડાઉનલોડ કરો (.txt)",
-        "paste_warn": "કૃપા કરીને વિડિયો લિંક પેસ્ટ કરો.",
-        "lock_err": "🔒 તમારા 3 મફત રિપોર્ટ પૂરા થઈ ગયા છે! Pro Plan લો.",
-        "bad_link": "❌ સાચી વિડિયો લિંક આપો.",
-        "no_data": "❌ વિડિયો વિગતો મળી શકી નથી."
-    },
-    "Punjabi": {
-        "email_ph": "ਆਪਣਾ Email ID ਦਰਜ ਕਰੋ...",
-        "send_otp": "OTP ਭੇਜੋ 📩",
-        "otp_sent": "ਤੇ 4-ਅੰਕਾਂ ਦਾ OTP ਭੇਜਿਆ ਗਿਆ ਹੈ! ਇਨਬਾਕਸ / ਸਪੈਮ ਚੈੱਕ ਕਰੋ।",
-        "otp_ph": "4-ਅੰਕਾਂ ਦਾ OTP",
-        "verify_btn": "OTP ਪੁਸ਼ਟੀ ਕਰੋ ✅",
-        "otp_err": "❌ ਗਲਤ OTP! ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਚੈੱਕ ਕਰੋ।",
-        "invalid_email": "❌ ਸਹੀ Email ID ਦਰਜ ਕਰੋ।",
-        "temp_email": "❌ ਅਸਥਾਈ ਈਮੇਲ ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੈ।",
-        "free_left": "ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਬਾਕੀ ਹਨ",
-        "free_done": "ਤੁਹਾਡੀਆਂ 3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਪੂਰੀਆਂ ਹੋ ਗਈਆਂ ਹਨ!",
-        "login_for_free": "ਲੌਗਇਨ ਕਰੋ ਅਤੇ 3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਪਾਓ",
-        "login_first": "🔒 ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਉੱਪਰ Gmail ਜਾਂ Email OTP ਰਾਹੀਂ ਲੌਗਇਨ ਕਰੋ (3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਲਈ)।",
-        "gen_yt": "ਗਰੋਥ ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ 🔍",
-        "gen_ig": "Instagram ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ 🔍",
-        "gen_tt": "TikTok ਰਿਪੋਰਟ ਤਿਆਰ ਕਰੋ 🔍",
-        "fetching": "🔄 ਵੀਡੀਓ ਵੇਰਵੇ ਲਏ ਜਾ ਰਹੇ ਹਨ... ⏳",
-        "generating": "⚡ ਰਿਪੋਰਟ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ... ⏳",
-        "done": "✅ ਗਰੋਥ ਆਡਿਟ ਰਿਪੋਰਟ ਤਿਆਰ ਹੈ!",
-        "download": "📥 ਪੂਰੀ ਰਿਪੋਰਟ ਡਾਊਨਲੋਡ ਕਰੋ (.txt)",
-        "paste_warn": "ਕਿਰਪਾ ਕਰਕੇ ਵੀਡੀਓ ਲਿੰਕ ਪੇਸਟ ਕਰੋ।",
-        "lock_err": "🔒 ਤੁਹਾਡੀਆਂ 3 ਮੁਫ਼ਤ ਰਿਪੋਰਟਾਂ ਖ਼ਤਮ ਹੋ ਗਈਆਂ ਹਨ! Pro Plan ਲਓ।",
-        "bad_link": "❌ ਸਹੀ ਵੀਡੀਓ ਲਿੰਕ ਦਿਓ।",
-        "no_data": "❌ ਵੀਡੀਓ ਡਾਟਾ ਨਹੀਂ ਮਿਲ ਸਕਿਆ।"
-    },
-    "Odia": {
-        "email_ph": "ଆପଣଙ୍କ Email ID ଦିଅନ୍ତୁ...",
-        "send_otp": "OTP ପଠାନ୍ତୁ 📩",
-        "otp_sent": "କୁ 4-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ପଠାଯାଇଛି! ଇନବକ୍ସ / ସ୍ପାମ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
-        "otp_ph": "4-ଅଙ୍କ OTP",
-        "verify_btn": "OTP ଯାଞ୍ଚ କରନ୍ତୁ ✅",
-        "otp_err": "❌ ଭୁଲ୍ OTP! ଦୟାକରି ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ।",
-        "invalid_email": "❌ ସଠିକ୍ Email ID ଦିଅନ୍ତୁ।",
-        "temp_email": "❌ ଅସ୍ଥାୟୀ ଇମେଲ୍ ଗ୍ରହଣୀୟ ନୁହେଁ।",
-        "free_left": "ମାଗଣା ରିପୋର୍ଟ ବାକି ଅଛି",
-        "free_done": "ଆପଣଙ୍କର 3ଟି ମାଗଣା ରିପୋର୍ଟ ଶେଷ ହୋଇଛି!",
-        "login_for_free": "ଲଗଇନ୍ କରି 3ଟି ମାଗଣା ରିପୋର୍ଟ ପାଆନ୍ତୁ",
-        "login_first": "🔒 ଦୟାକରି ପ୍ରଥମେ ଉପରେ Gmail କିମ୍ବା Email OTP ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ (3ଟି ମାଗଣା ରିପୋର୍ଟ ପାଇଁ)।",
-        "gen_yt": "ଗ୍ରୋଥ୍ ରିପୋର୍ଟ ତିଆରି କରନ୍ତୁ 🔍",
-        "gen_ig": "Instagram ରିପୋର୍ଟ ତିଆରି କରନ୍ତୁ 🔍",
-        "gen_tt": "TikTok ରିପୋର୍ଟ ତିଆରି କରନ୍ତୁ 🔍",
-        "fetching": "🔄 ଭିଡିଓ ତଥ୍ୟ ସଂଗ୍ରହ କରାଯାଉଛି... ⏳",
-        "generating": "⚡ ରିପୋର୍ଟ ପ୍ରସ୍ତୁତ ହେଉଛି... ⏳",
-        "done": "✅ ଗ୍ରୋଥ୍ ଅଡିଟ୍ ରିପୋର୍ଟ ପ୍ରସ୍ତୁତ!",
-        "download": "📥 ସମ୍ପୂର୍ଣ୍ଣ ରିପୋର୍ଟ ଡାଉନଲୋଡ୍ କରନ୍ତୁ (.txt)",
-        "paste_warn": "ଦୟାକରି ଭିଡିଓ ଲିଙ୍କ୍ ପେଷ୍ଟ କରନ୍ତୁ।",
-        "lock_err": "🔒 ଆପଣଙ୍କର 3ଟି ମାଗଣା ରିପୋର୍ଟ ଶେଷ ହୋଇଛି! Pro Plan ନିଅନ୍ତୁ।",
-        "bad_link": "❌ ସଠିକ୍ ଭିଡିଓ ଲିଙ୍କ୍ ଦିଅନ୍ତୁ।",
-        "no_data": "❌ ଭିଡିଓ ତଥ୍ୟ ମିଳିପାରିଲା ନାହିଁ।"
-    },
-    "Assamese": {
-        "email_ph": "আপোনাৰ Email ID লিখক...",
-        "send_otp": "OTP পঠাওক 📩",
-        "otp_sent": "লৈ ৬-অংকৰ OTP পঠোৱা হৈছে! ইনবক্স / স্পেম চাওক।",
-        "otp_ph": "৬-অংকৰ OTP",
-        "verify_btn": "OTP নিশ্চিত কৰক ✅",
-        "otp_err": "❌ ভুল OTP! অনুগ্ৰহ কৰি পুনৰ চাওক।",
-        "invalid_email": "❌ সঠিক Email ID লিখক।",
-        "temp_email": "❌ অস্থায়ী ইমেইল গ্ৰহণযোগ্য নহয়।",
-        "free_left": "বিনামূলীয়া ৰিপৰ্ট বাকী আছে",
-        "free_done": "আপোনাৰ ৩টা বিনামূলীয়া ৰিপৰ্ট সম্পূৰ্ণ হৈছে!",
-        "login_for_free": "লগইন কৰি ৩টা বিনামূলীয়া ৰিপৰ্ট পাওক",
-        "login_first": "🔒 অনুগ্ৰহ কৰি প্ৰথমে ওপৰত Gmail বা Email OTP ৰে লগইন কৰক (৩টা বিনামূলীয়া ৰিপৰ্টৰ বাবে)।",
-        "gen_yt": "গ্ৰোথ ৰিপৰ্ট তৈয়াৰ কৰক 🔍",
-        "gen_ig": "Instagram ৰিপৰ্ট তৈয়াৰ কৰক 🔍",
-        "gen_tt": "TikTok ৰিপৰ্ট তৈয়াৰ কৰক 🔍",
-        "fetching": "🔄 ভিডিঅ'ৰ তথ্য সংগ্ৰহ কৰা হৈছে... ⏳",
-        "generating": "⚡ ৰিপৰ্ট তৈয়াৰ হৈ আছে... ⏳",
-        "done": "✅ গ্ৰোথ অডিট ৰিপৰ্ট সাজু হৈছে!",
-        "download": "📥 সম্পূৰ্ণ ৰিপৰ্ট ডাউনলোড কৰক (.txt)",
-        "paste_warn": "অনুগ্ৰহ কৰি ভিডিঅ' লিংক পেষ্ট কৰক।",
-        "lock_err": "🔒 আপোনাৰ ৩টা বিনামূলীয়া ৰিপৰ্ট শেষ হৈছে! Pro Plan লওক।",
-        "bad_link": "❌ সঠিক ভিডিঅ' লিংক দিয়ক।",
-        "no_data": "❌ ভিডিঅ'ৰ তথ্য পোৱা নগ'ল।"
-    },
-    "Urdu": {
-        "email_ph": "اپنا Email ID درج کریں...",
-        "send_otp": "OTP بھیجیں 📩",
-        "otp_sent": "پر 4 ہندسوں کا OTP بھیج دیا گیا ہے! ان باکس / اسپام چیک کریں۔",
-        "otp_ph": "4 ہندسوں کا OTP",
-        "verify_btn": "OTP کی تصدیق کریں ✅",
-        "otp_err": "❌ غلط OTP! براہ کرم دوبارہ چیک کریں۔",
-        "invalid_email": "❌ درست Email ID درج کریں۔",
-        "temp_email": "❌ عارضی ای میل قابل قبول نہیں ہے۔",
-        "free_left": "مفت رپورٹس باقی ہیں",
-        "free_done": "آپ کی 3 مفت رپورٹس مکمل ہو گئی ہیں!",
-        "login_for_free": "لاگ ان کریں اور 3 مفت رپورٹس حاصل کریں",
-        "login_first": "🔒 براہ کرم پہلے اوپر Gmail یا Email OTP سے لاگ ان کریں (3 مفت رپورٹس کے لیے)۔",
-        "gen_yt": "گروتھ رپورٹ بنائیں 🔍",
-        "gen_ig": "Instagram رپورٹ بنائیں 🔍",
-        "gen_tt": "TikTok رپورٹ بنائیں 🔍",
-        "fetching": "🔄 ویڈیو کی تفصیلات حاصل کی جا رہی ہیں... ⏳",
-        "generating": "⚡ رپورٹ تیار ہو رہی ہے... ⏳",
-        "done": "✅ گروتھ آڈٹ رپورٹ تیار ہے!",
-        "download": "📥 مکمل رپورٹ ڈاؤن لوڈ کریں (.txt)",
-        "paste_warn": "براہ کرم ویڈیو لنک پیسٹ کریں۔",
-        "lock_err": "🔒 آپ کی 3 مفت رپورٹس ختم ہو گئی ہیں! Pro Plan لیں۔",
-        "bad_link": "❌ درست ویڈیو لنک دیں۔",
-        "no_data": "❌ ویڈیو کا ڈیٹا نہیں مل سکا۔"
-    },
-    "Bhojpuri": {
-        "email_ph": "आपन Email ID डालीं...",
-        "send_otp": "OTP भेजीं 📩",
-        "otp_sent": "पर 4-अंक के OTP भेज दिहल गइल बा! इनबॉक्स / स्पैम देखीं।",
-        "otp_ph": "4-अंक के OTP",
-        "verify_btn": "OTP सत्यापित करीं ✅",
-        "otp_err": "❌ गलत OTP बा! फेर से जाँच करीं।",
-        "invalid_email": "❌ सही Email ID डालीं।",
-        "temp_email": "❌ टेम्प ईमेल मान्य नइखे।",
-        "free_left": "फ्री रिपोर्ट बाचल बा",
-        "free_done": "रउआ 3 गो फ्री रिपोर्ट पूरा हो गइल बा!",
-        "login_for_free": "लॉगिन करीं आ 3 फ्री रिपोर्ट पाईं",
-        "login_first": "🔒 कृपया पहिले ऊपर Gmail या Email OTP से लॉगिन करीं (3 गो फ्री रिपोर्ट खातिर)।",
-        "gen_yt": "ग्रोथ रिपोर्ट बनाईं 🔍",
-        "gen_ig": "Instagram रिपोर्ट बनाईं 🔍",
-        "gen_tt": "TikTok रिपोर्ट बनाईं 🔍",
-        "fetching": "🔄 वीडियो के जानकारी आ कमेंट्स जुटावल जा रहल बा... ⏳",
-        "generating": "⚡ रिपोर्ट तैयार हो रहल बा... ⏳",
-        "done": "✅ ग्रोथ ऑडिट रिपोर्ट तैयार बा!",
-        "download": "📥 पूरा रिपोर्ट डाउनलोड करीं (.txt)",
-        "paste_warn": "कृपया वीडियो लिंक पेस्ट करीं।",
-        "lock_err": "🔒 रउआ 3 गो फ्री रिपोर्ट खतम हो गइल बा! Pro Plan लीं।",
-        "bad_link": "❌ सही वीडियो लिंक दीं।",
-        "no_data": "❌ वीडियो के जानकारी ना मिल पावल।"
-    },
-    "Default": {
-        "email_ph": "Login with Mail ID...",
-        "send_otp": "Send OTP 📩",
-        "otp_sent": "— 4-digit OTP sent! Check Inbox / Spam.",
-        "otp_ph": "Enter 4-digit OTP",
-        "verify_btn": "Verify OTP ✅",
-        "otp_err": "❌ Invalid OTP! Please check again.",
-        "invalid_email": "❌ Please enter a valid Email ID.",
-        "temp_email": "❌ Temporary email is not allowed.",
-        "free_left": "Free Reports Left",
-        "free_done": "Your 3 Free Reports are used!",
-        "login_for_free": "Login to get 3 Free Reports",
-        "login_first": "🔒 Please login first with Gmail or Email OTP above to claim your 3 Free Reports.",
-        "gen_yt": "Generate Growth Report 🔍",
-        "gen_ig": "Generate Instagram Report 🔍",
-        "gen_tt": "Generate TikTok Report 🔍",
-        "fetching": "🔄 Fetching video details & comments... ⏳",
-        "generating": "⚡ Generating report... ⏳",
-        "done": "✅ Growth Audit Report Ready!",
-        "download": "📥 Download Complete Report (.txt)",
-        "paste_warn": "Please paste a video link first.",
-        "lock_err": "🔒 Your 3 Free Reports are used! Upgrade to Pro on the left.",
-        "bad_link": "❌ Please enter a valid video link.",
-        "no_data": "❌ Could not fetch video details. Make sure it is Public."
+        "otp_ph": "4 अंकों का OTP दर्ज करें",
+        "verify_btn": "वेरिफाई करें ✅",
+        "gen_yt": "🚀 रिपोर्ट बनाएं",
+        "gen_ig": "🚀 रील रिपोर्ट बनाएं",
+        "gen_tt": "🚀 टिकटॉक रिपोर्ट बनाएं",
+        "fetching": "⏳ वीडियो डेटा लाया जा रहा है...",
+        "generating": "🤖 AI रिपोर्ट तैयार कर रहा है...",
+        "done": "✅ ग्रोथ रिपोर्ट तैयार है!",
+        "download": "📥 रिपोर्ट डाउनलोड करें (.txt)",
+        "free_left": "मुफ्त रिपोर्ट बाकी हैं",
+        "free_done": "20 मुफ्त रिपोर्ट पूरी हो गईं!",
+        "login_for_free": "20 मुफ्त रिपोर्ट के लिए लॉगिन करें",
+        "login_first": "🔐 अपनी 20 मुफ्त रिपोर्ट पाने के लिए ऊपर Gmail या Email OTP से लॉगिन करें!",
+        "lock_err": "🔒 आपकी 20 मुफ्त रिपोर्ट पूरी हो गई हैं! बाईं ओर Pro प्लान लें।",
+        "paste_warn": "⚠️ कृपया पहले वीडियो लिंक पेस्ट करें।",
+        "bad_link": "❌ वीडियो ID नहीं मिली। सही YouTube लिंक डालें।",
+        "no_data": "❌ वीडियो डेटा नहीं मिला। सुनिश्चित करें कि वीडियो Public है।",
+        "otp_sent": "पर OTP भेजा गया! Inbox/Spam देखें।",
+        "otp_err": "❌ गलत OTP! फिर से प्रयास करें।",
+        "invalid_email": "❌ सही Email दर्ज करें।",
+        "temp_email": "🚫 अस्थायी Email की अनुमति नहीं है।"
     }
 }
 
-def get_ui(lang_choice):
-    if "Hinglish" in lang_choice:
-        return UI_STRINGS["Hindi"]
-    if "Telugu" in lang_choice or "Tenglish" in lang_choice:
+def get_ui(lang_label):
+    if "Telugu" in lang_label or "Tenglish" in lang_label:
         return UI_STRINGS["Telugu"]
-    for key in ["Hindi", "Tamil", "Kannada", "Malayalam", "Marathi", "Bengali", "Gujarati", "Punjabi", "Odia", "Assamese", "Urdu", "Bhojpuri"]:
-        if key in lang_choice:
-            return UI_STRINGS[key]
-    return UI_STRINGS["Default"]
+    if "Hindi" in lang_label or "Hinglish" in lang_label:
+        return UI_STRINGS["Hindi"]
+    return UI_STRINGS["English"]
 
-# --- 4. CUSTOM COMPACT CSS ---
+# --- 4. CLEAN ZERO-SCROLL CSS ---
 st.markdown("""
 <style>
-    [data-testid="stToolbarActions"], #MainMenu, footer, .stDeployButton { display: none !important; }
-    header[data-testid="stHeader"] { background: transparent !important; pointer-events: none !important; }
-    header[data-testid="stHeader"] * { pointer-events: auto !important; }
-    [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
-
-    .block-container { padding-top: 0.5rem !important; padding-bottom: 0.7rem !important; max-width: 1220px; }
-    section[data-testid="stSidebar"] .block-container { padding-top: 0.1rem !important; padding-bottom: 0.2rem !important; }
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
-    section[data-testid="stSidebar"] h3 { margin-top: 0 !important; margin-bottom: 0.15rem !important; font-size: 1.05rem !important; }
-    section[data-testid="stSidebar"] hr { margin: 0.25rem 0 !important; }
-    section[data-testid="stSidebar"] .stMarkdown p { margin-bottom: 0.15rem !important; font-size: 0.84rem !important; }
-
-    .stApp {
-        border: 2px solid #10b981 !important;
-        box-sizing: border-box !important;
-        min-height: 100vh !important;
-    }
+    .block-container { padding-top: 1.8rem !important; padding-bottom: 1rem !important; max-width: 1180px; }
+    header[data-testid="stHeader"] { background: transparent !important; height: 2.2rem !important; }
+    div[data-testid="stToolbar"] { top: 0.2rem !important; }
+    [data-testid="stSidebar"] { min-width: 255px !important; max-width: 255px !important; }
+    [data-testid="stSidebar"] .block-container { padding-top: 0.7rem !important; }
+    [data-testid="stSidebar"] hr { margin: 0.45rem 0 !important; }
     .center-banner {
         position: relative;
-        z-index: 10;
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 12px 18px;
-        border-radius: 12px;
-        border: 2px solid #10b981;
-        border-bottom: 4px solid #10b981;
-        margin-bottom: 10px;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 14px 18px;
         text-align: center;
-        color: #ffffff;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
     }
     .home-btn {
         position: absolute;
@@ -476,7 +195,7 @@ st.markdown("""
         align-items: center;
         justify-content: center;
         gap: 5px;
-        background: rgba(16, 185, 129, 0.18);
+        background: rgba(16, 185, 129, 0.16);
         border: 1.5px solid #10b981;
         color: #6ee7b7 !important;
         font-size: 0.82rem;
@@ -489,7 +208,33 @@ st.markdown("""
         transition: background 0.15s ease, color 0.15s ease;
     }
     .home-btn:hover { background: #10b981; color: #ffffff !important; }
-    @media (max-width: 640px) { .home-btn { position: static; margin-bottom: 8px; } }
+    .doubt-top-btn {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        z-index: 9999 !important;
+        pointer-events: auto !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1.5px solid #38bdf8;
+        color: #7dd3fc !important;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 6px 14px;
+        border-radius: 999px;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        user-select: none;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .doubt-top-btn:hover { background: #38bdf8; color: #0f172a !important; }
+    @media (max-width: 640px) {
+        .home-btn { position: static; margin-bottom: 6px; }
+        .doubt-top-btn { position: static; margin-bottom: 8px; margin-left: 6px; }
+    }
     .banner-title-row { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
     .banner-title-row h1 { margin: 0; font-size: 1.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.3px; }
     .banner-sub { margin: 4px 0 0 0; color: #cbd5e1; font-size: 0.92rem; }
@@ -526,6 +271,13 @@ st.markdown("""
         font-size: 0.88rem;
         line-height: 1.45;
     }
+    .doubt-panel-box {
+        background: rgba(56, 189, 248, 0.08);
+        border: 1.5px solid #38bdf8;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -558,7 +310,9 @@ for key, default in [
     ("gap_report", ""),
     ("gap_lang_used", ""),
     ("active_tool_tab", "yt"),
-    ("local_free_used", 0)
+    ("local_free_used", 0),
+    ("ask_doubt_open", False),
+    ("doubt_history", [])
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -585,7 +339,7 @@ def get_free_used_count(user_id):
             allow_redirects=True
         )
         if r.status_code == 200 and r.text.strip().isdigit():
-            return min(3, int(r.text.strip()))
+            return min(20, int(r.text.strip()))
     except Exception:
         pass
     return 0
@@ -605,7 +359,7 @@ def _bg_increment(user_id):
             pass
 
 def increment_free_used(user_id):
-    st.session_state["local_free_used"] = min(3, st.session_state.get("local_free_used", 0) + 1)
+    st.session_state["local_free_used"] = min(20, st.session_state.get("local_free_used", 0) + 1)
     if not SHEET_API or not user_id:
         return
     get_free_used_count.clear()
@@ -651,6 +405,13 @@ def verify_payment_id(pid, plan="1m"):
     return "ERROR"
 
 # --- 8. HOME RESET & AUTO-RETURN FROM RAZORPAY ---
+if st.query_params.get("ask_doubt", "") == "1":
+    st.session_state.ask_doubt_open = not st.session_state.ask_doubt_open
+    try:
+        del st.query_params["ask_doubt"]
+    except Exception:
+        st.query_params.clear()
+
 if st.query_params.get("home", "") == "1":
     for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report", "hook_report", "loc_report", "battle_report", "gap_report"]:
         st.session_state[r_key] = ""
@@ -673,7 +434,7 @@ def send_otp_email(to_email, code):
     try:
         msg = MIMEText(
             f"Welcome to TrendSutra AI (1 AI • 1 India)!\n\nYour 4-digit verification code is: {code}\n\n"
-            f"Enter this code on TrendSutra AI to unlock your 3 Free Growth Reports."
+            f"Enter this code on TrendSutra AI to unlock your 20 Free Growth Reports."
         )
         msg["Subject"] = f"{code} is your TrendSutra AI Code"
         msg["From"] = f"TrendSutra AI <{SENDER_EMAIL}>"
@@ -887,14 +648,14 @@ with st.sidebar:
     st.markdown("### 💎 Pro Plans")
     sheet_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
     local_used = st.session_state.get("local_free_used", 0) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
-    free_used = min(3, max(sheet_used, local_used))
-    free_left = max(0, 3 - free_used)
+    free_used = min(20, max(sheet_used, local_used))
+    free_left = max(0, 20 - free_used)
 
     if st.session_state.pro_unlocked:
         st.success(f"✅ {st.session_state.pro_label}")
     elif st.session_state.verified_email:
         if free_left > 0:
-            st.info(f"🎁 **{free_left}/3** {ui['free_left']}")
+            st.info(f"🎁 **{free_left}/20** {ui['free_left']}")
         else:
             st.error(f"🔒 {ui['free_done']}")
     else:
@@ -943,6 +704,24 @@ def can_generate_report():
         return False
     return True
 
+def get_active_report_context():
+    tab = st.session_state.get("active_tool_tab", "yt")
+    mapping = {
+        "yt": ("YouTube Report", st.session_state.get("yt_report", "")),
+        "ig": ("Instagram Report", st.session_state.get("ig_report", "")),
+        "tt": ("TikTok Report", st.session_state.get("tt_report", "")),
+        "script": ("Viral Script", st.session_state.get("script_report", "")),
+        "title": ("Viral Titles", st.session_state.get("title_report", "")),
+        "thumb": ("Thumbnail Audit", st.session_state.get("thumb_report", "")),
+        "hook": ("Hook & Retention Report", st.session_state.get("hook_report", "")),
+        "loc": ("Localization Pack", st.session_state.get("loc_report", "")),
+        "battle": ("5-Sec Scroll Battle", st.session_state.get("battle_report", "")),
+        "gap": ("Content Gap Ideas", st.session_state.get("gap_report", "")),
+    }
+    label, txt = mapping.get(tab, ("Report", ""))
+    cleaned = re.sub(r"<!--STATS:.*?-->\n?", "", txt or "").strip()
+    return label, cleaned[:3500]
+
 # --- 13. CENTERED HEADER WITH LOGO (CACHED) ---
 @st.cache_data(show_spinner=False)
 def get_logo_html():
@@ -957,6 +736,7 @@ logo_html = get_logo_html()
 st.markdown(f"""
 <div class="center-banner">
     <a class="home-btn" href="?home=1" target="_self">🏠 Home</a>
+    <a class="doubt-top-btn" href="?ask_doubt=1" target="_self">💬 Ask Doubt</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -965,6 +745,86 @@ st.markdown(f"""
     <span class="india-badge">🇮🇳 1 AI • 1 India — Supports All 22 Indian Official Languages + Bhojpuri</span>
 </div>
 """, unsafe_allow_html=True)
+
+_doubt_typed_sample = " ".join([
+    str(st.session_state.get("doubt_question_input", "")),
+    str(st.session_state.get("script_topic_w", "")),
+    str(st.session_state.get("title_topic_input", "")),
+    str(st.session_state.get("hook_script_input", "")),
+    str(st.session_state.get("loc_source_input", "")),
+    str(st.session_state.get("battle_title_a", "")),
+    str(st.session_state.get("gap_niche_input", ""))
+])
+_auto_guessed_desc_lang = detect_language_from_text(_doubt_typed_sample) or st.session_state.yt_detected_lang or "English"
+_ui_desc_lang = active_lang_for_ui if "Auto-Detect" not in report_lang else _auto_guessed_desc_lang
+_doubt_lang_target = resolve_target_language(
+    report_lang,
+    "",
+    str(st.session_state.get("doubt_question_input", "")),
+    st.session_state.yt_detected_lang,
+    "the same language as the user's question or selected UI language (Telugu if Telugu, otherwise English)"
+)
+
+if st.session_state.ask_doubt_open:
+    st.markdown('<div class="doubt-panel-box"><b>💬 Ask Doubt</b> — ఏ సందేహమైనా అడగండి / Ask any question about your content or growth.</div>', unsafe_allow_html=True)
+    dq_c1, dq_c2, dq_c3 = st.columns([3.6, 1.2, 0.9])
+    with dq_c1:
+        doubt_q = st.text_input(
+            "Ask Doubt Input",
+            placeholder="Type any doubt about your content, script, titles, thumbnail, or growth...",
+            key="doubt_question_input",
+            label_visibility="collapsed"
+        )
+    with dq_c2:
+        send_doubt = st.button("Ask Doubt 💬", key="btn_ask_doubt_send", type="primary", use_container_width=True)
+    with dq_c3:
+        if st.button("✖ Close", key="btn_ask_doubt_close", use_container_width=True):
+            st.session_state.ask_doubt_open = False
+            st.rerun()
+
+    if send_doubt and doubt_q.strip():
+        if not st.session_state.pro_unlocked and free_left <= 0:
+            pro_msg = (
+                "🔒 మీ 20 ఉచిత రిపోర్ట్‌లు పూర్తయ్యాయి! Ask Doubt వాడటానికి ఎడమ వైపు **Pro Plan (₹99/నెల లేదా ₹999/సంవత్సరం)** తీసుకోండి."
+                if ("telugu" in _doubt_lang_target.lower() or "tenglish" in _doubt_lang_target.lower())
+                else "🔒 Your 20 Free Reports are used! Please upgrade to a **Pro Plan (₹99/month or ₹999/year)** on the left to use Ask Doubt."
+            )
+            st.session_state.doubt_history.append(("user", doubt_q.strip()))
+            st.session_state.doubt_history.append(("assistant", pro_msg))
+        else:
+            ctx_label, ctx_text = get_active_report_context()
+            doubt_prompt = f"""
+You are **Ask Doubt**, a helpful, clear social media content & growth advisor ("సలహాదారు" / advisor).
+Answer the user's question or doubt directly, accurately, and practically in **{_doubt_lang_target}** for a **{audience_scope}** audience.
+If writing in Telugu, use simple spoken words and use 'సలహాదారు', never 'మెంటర్'.
+
+Current Tool Context ({ctx_label}):
+{ctx_text if ctx_text else "No generated report yet; answer the user's general or content doubt clearly."}
+
+User Question / Doubt:
+{doubt_q.strip()}
+"""
+            ans_slot = st.empty()
+            ans_acc = ""
+            try:
+                for piece in generate_report_stream(doubt_prompt):
+                    if piece == STREAM_RESET:
+                        ans_acc = ""
+                        continue
+                    ans_acc += piece
+                    ans_slot.markdown(ans_acc)
+                ans_slot.empty()
+                st.session_state.doubt_history.append(("user", doubt_q.strip()))
+                st.session_state.doubt_history.append(("assistant", ans_acc))
+            except Exception as de:
+                ans_slot.empty()
+                st.error(str(de))
+
+    for role_m, msg_m in st.session_state.doubt_history[-6:]:
+        if role_m == "user":
+            st.markdown(f"**🙋 You:** {msg_m}")
+        else:
+            st.markdown(f"**🤖 Ask Doubt:** {msg_m}")
 
 # --- 14. SINGLE-ROW COMPACT LOGIN BAR ---
 if not st.session_state.verified_email and not st.session_state.pro_unlocked:
@@ -1012,7 +872,7 @@ else:
     uc1, uc2 = st.columns([5, 1])
     with uc1:
         who = st.session_state.verified_email or st.session_state.pro_label
-        st.caption(f"👤 Logged in as **{who}**  |  🎯 **{free_left}/3** {ui['free_left']}")
+        st.caption(f"👤 Logged in as **{who}**  |  🎯 **{free_left}/20** {ui['free_left']}")
     with uc2:
         if st.session_state.verified_email and st.button("Logout", use_container_width=True):
             st.session_state.verified_email = ""
