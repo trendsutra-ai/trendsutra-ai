@@ -440,8 +440,30 @@ st.markdown("""
     [data-testid="stToolbarActions"], #MainMenu, footer, .stDeployButton { display: none !important; }
     header[data-testid="stHeader"] { background: transparent !important; pointer-events: none !important; }
     header[data-testid="stHeader"] * { pointer-events: auto !important; }
-    [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
-    section[data-testid="stSidebar"] { min-width: 285px !important; max-width: 320px !important; }
+    [data-testid="stSidebarCollapsedControl"] {
+        display: flex !important;
+        visibility: visible !important;
+        z-index: 99999 !important;
+        position: fixed !important;
+        left: 12px !important;
+        top: 10px !important;
+    }
+    section[data-testid="stSidebar"][aria-expanded="true"] {
+        width: 300px !important;
+        min-width: 285px !important;
+        max-width: 320px !important;
+        flex: 0 0 300px !important;
+    }
+    section[data-testid="stSidebar"][aria-expanded="false"] {
+        width: 0px !important;
+        min-width: 0px !important;
+        max-width: 0px !important;
+        flex: 0 0 0px !important;
+        overflow: hidden !important;
+        padding: 0px !important;
+        margin: 0px !important;
+        border: none !important;
+    }
 
     [data-testid="stAppViewContainer"] {
         display: flex !important;
