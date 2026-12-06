@@ -194,62 +194,58 @@ st.markdown("""
         visibility: hidden !important;
     }
     [data-testid="stSidebar"] {
-        min-width: 240px !important;
-        max-width: 240px !important;
-    }
-    [data-testid="stSidebar"] > div:first-child {
-        padding-top: 0.15rem !important;
-        padding-bottom: 0.15rem !important;
-    }
-    [data-testid="stSidebar"] .block-container,
-    [data-testid="stSidebarUserContent"] {
-        padding-top: 0.1rem !important;
-        padding-bottom: 0.1rem !important;
-        padding-left: 0.7rem !important;
-        padding-right: 0.7rem !important;
+        min-width: 245px !important;
+        max-width: 245px !important;
     }
     [data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
-        height: 1.6rem !important;
-        min-height: 1.6rem !important;
-        padding: 0.15rem 0.5rem !important;
+        height: 2.1rem !important;
+        min-height: 2.1rem !important;
+        padding: 0.25rem 0.6rem 0 0.6rem !important;
         margin-bottom: 0 !important;
     }
+    [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-        gap: 0.25rem !important;
+        gap: 0.35rem !important;
     }
     [data-testid="stSidebar"] h3 {
-        font-size: 0.88rem !important;
-        margin: 0 !important;
+        font-size: 0.92rem !important;
+        line-height: 1.3 !important;
+        margin: 0.1rem 0 0.15rem 0 !important;
         padding: 0 !important;
     }
     [data-testid="stSidebar"] hr {
-        margin: 0.18rem 0 !important;
+        margin: 0.28rem 0 !important;
     }
     [data-testid="stSidebar"] .stAlert {
-        padding: 0.2rem 0.42rem !important;
+        padding: 0.28rem 0.5rem !important;
         margin: 0 !important;
-        font-size: 0.78rem !important;
+        font-size: 0.8rem !important;
     }
     [data-testid="stSidebar"] .stSelectbox label,
     [data-testid="stSidebar"] .stRadio label {
-        font-size: 0.76rem !important;
-        margin-bottom: 0.05rem !important;
-        min-height: 0 !important;
+        font-size: 0.8rem !important;
+        line-height: 1.35 !important;
+        margin-bottom: 0.15rem !important;
     }
     [data-testid="stSidebar"] .stRadio > div {
-        gap: 0.2rem !important;
+        gap: 0.25rem !important;
     }
     [data-testid="stSidebar"] .stTextInput {
         margin: 0 !important;
     }
     [data-testid="stSidebar"] .stTextInput input {
-        padding: 0.26rem 0.45rem !important;
-        font-size: 0.78rem !important;
+        padding: 0.3rem 0.5rem !important;
+        font-size: 0.8rem !important;
     }
     [data-testid="stSidebar"] button {
-        padding: 0.22rem 0.45rem !important;
-        font-size: 0.78rem !important;
-        min-height: 1.8rem !important;
+        padding: 0.26rem 0.5rem !important;
+        font-size: 0.8rem !important;
+        min-height: 1.9rem !important;
     }
     .center-banner {
         position: relative;
@@ -709,7 +705,7 @@ def generate_report_stream(prompt):
 
 # --- 12. COMPACT NO-SCROLL SIDEBAR ---
 with st.sidebar:
-    st.markdown("### ⚙️ Settings")
+    st.markdown("<div style='font-size:0.92rem; font-weight:700; margin-top:2px; margin-bottom:2px;'>⚙️ Settings</div>", unsafe_allow_html=True)
     report_lang = st.selectbox(
         "🔍 Search Language (A–Z):",
         LANGUAGES_A_TO_Z,
@@ -720,8 +716,7 @@ with st.sidebar:
     ui = get_ui(active_lang_for_ui)
     audience_scope = st.radio("Audience:", ["Regional", "Global", "Both"], horizontal=True)
 
-    st.divider()
-    st.markdown("### 💎 Pro Plans")
+    st.markdown("<div style='height:1px; background:rgba(148,163,184,0.25); margin:4px 0 4px 0;'></div><div style='font-size:0.92rem; font-weight:700; margin-bottom:2px;'>💎 Pro Plans</div>", unsafe_allow_html=True)
     sheet_used = get_free_used_count(st.session_state.verified_email) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
     local_used = st.session_state.get("local_free_used", 0) if (st.session_state.verified_email and not st.session_state.pro_unlocked) else 0
     free_used = min(20, max(sheet_used, local_used))
@@ -765,8 +760,7 @@ with st.sidebar:
             else:
                 st.error("❌ Invalid Payment ID.")
 
-    st.divider()
-    st.caption("📩 admin@aiengtel.com | aiengtel.com")
+    st.markdown("<div style='height:1px; background:rgba(148,163,184,0.25); margin:4px 0 3px 0;'></div><div style='font-size:0.74rem; color:#94a3b8;'>📩 admin@aiengtel.com | aiengtel.com</div>", unsafe_allow_html=True)
 
 # --- ACCESS CHECK HELPER (REQUIRES LOGIN OR PRO) ---
 def can_generate_report():
