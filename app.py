@@ -1075,19 +1075,22 @@ _components.html(
     """
     <script>
     (function() {
-        if (window.__tsAutoOpenedSidebar) return;
-        window.__tsAutoOpenedSidebar = true;
-        function tryOpenSidebar() {
-            const doc = window.parent ? window.parent.document : document;
-            const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
-            const expandBtn = doc.querySelector('[data-testid="stSidebarCollapsedControl"] button') || doc.querySelector('[data-testid="stSidebarCollapsedControl"]');
-            const isExpanded = sidebar && sidebar.getAttribute('aria-expanded') === 'true';
-            if (!isExpanded && expandBtn) {
-                expandBtn.click();
-            }
+        try {
+            if (window.top && window.top.__tsSidebarOpened) return;
+            if (window.top) window.top.__tsSidebarOpened = true;
+        } catch (e) {}
+        function openSidebar() {
+            try {
+                const pdoc = window.parent && window.parent.document;
+                if (!pdoc) return;
+                const sb = pdoc.querySelector('section[data-testid="stSidebar"]');
+                const btn = pdoc.querySelector('[data-testid="stSidebarCollapsedControl"] button') || pdoc.querySelector('[data-testid="stSidebarCollapsedControl"]');
+                if (btn && (!sb || sb.getAttribute('aria-expanded') !== 'true')) {
+                    btn.click();
+                }
+            } catch (e) {}
         }
-        setTimeout(tryOpenSidebar, 80);
-        setTimeout(tryOpenSidebar, 300);
+        [50, 200, 500].forEach(d => setTimeout(openSidebar, d));
     })();
     </script>
     """,
