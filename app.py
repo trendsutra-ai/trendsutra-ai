@@ -443,9 +443,27 @@ st.markdown("""
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
     section[data-testid="stSidebar"] { min-width: 285px !important; max-width: 320px !important; }
 
-    section[data-testid="stMain"] { width: 100% !important; min-width: 0 !important; flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+    section[data-testid="stMain"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+    }
     section[data-testid="stMain"] > div[data-testid="stMainBlockContainer"],
-    .block-container { width: 100% !important; max-width: 1220px !important; padding-top: 0.65rem !important; padding-bottom: 0.75rem !important; margin-left: auto !important; margin-right: auto !important; }
+    .block-container {
+        width: 100% !important;
+        max-width: 1260px !important;
+        padding-top: 0.65rem !important;
+        padding-bottom: 0.75rem !important;
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
+        margin: 0 auto !important;
+        align-self: center !important;
+    }
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.1rem !important; min-height: 2.1rem !important; padding: 0.25rem 0.6rem 0 0.6rem !important; }
     section[data-testid="stSidebar"] .block-container { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
