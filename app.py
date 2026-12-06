@@ -961,9 +961,10 @@ def generate_report_stream(prompt):
 with st.sidebar:
     st.markdown("### ⚙️ Settings")
     report_lang = st.selectbox(
-        "🔍 Search Language (A–Z):",
+        "🔍 Select Language (A–Z):",
         LANGUAGES_A_TO_Z,
-        index=LANGUAGES_A_TO_Z.index("English"),
+        index=0,
+        key="sidebar_select_lang",
         label_visibility="visible"
     )
     active_lang_for_ui = st.session_state.yt_detected_lang if ("Auto-Detect" in report_lang and st.session_state.yt_detected_lang) else report_lang
@@ -1091,6 +1092,46 @@ _components.html(
             } catch (e) {}
         }
         [50, 200, 500].forEach(d => setTimeout(openSidebar, d));
+
+        try {
+            const pdoc = window.parent && window.parent.document;
+            if (pdoc && !pdoc.__tsEnterSelectBound) {
+                pdoc.__tsEnterSelectBound = true;
+                pdoc.addEventListener('keydown', function(e) {
+                    if (e.key !== 'Enter') return;
+                    const active = pdoc.activeElement;
+                    if (!active) return;
+
+                    // 1. Inside any Selectbox dropdown, pressing Enter immediately selects the highlighted/first matching option
+                    const sbWrap = active.closest('[data-testid="stSelectbox"]');
+                    if (sbWrap) {
+                        const pop = pdoc.querySelector('[data-baseweb="popover"]');
+                        if (pop) {
+                            const highlighted = pop.querySelector('[aria-selected="true"]') || pop.querySelector('li[role="option"]');
+                            if (highlighted) {
+                                e.preventDefault();
+                                highlighted.click();
+                                return;
+                            }
+                        }
+                    }
+
+                    // 2. Inside any single-line text input, pressing Enter immediately triggers its primary button
+                    if (active.tagName === 'INPUT' && active.type === 'text' && !sbWrap) {
+                        let parent = active.parentElement;
+                        while (parent && parent !== pdoc.body) {
+                            const primaryBtn = parent.querySelector('button[kind="primary"]');
+                            if (primaryBtn) {
+                                e.preventDefault();
+                                primaryBtn.click();
+                                break;
+                            }
+                            parent = parent.parentElement;
+                        }
+                    }
+                }, true);
+            }
+        } catch (e) {}
     })();
     </script>
     """,
