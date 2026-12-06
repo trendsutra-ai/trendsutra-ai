@@ -180,46 +180,76 @@ st.markdown("""
         background: transparent !important;
         height: 2.2rem !important;
     }
-    div[data-testid="stToolbar"],
+    div[data-testid="stToolbar"] {
+        background: transparent !important;
+        top: 0.25rem !important;
+    }
     [data-testid="stToolbarActions"],
     [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
     #MainMenu,
     footer,
-    .stDeployButton,
-    button[kind="header"] {
+    .stDeployButton {
         display: none !important;
         visibility: hidden !important;
     }
-    [data-testid="collapsedControl"],
-    button[data-testid="stExpandSidebarButton"] {
-        display: flex !important;
-        visibility: visible !important;
-    }
     [data-testid="stSidebar"] {
-        min-width: 245px !important;
-        max-width: 245px !important;
+        min-width: 240px !important;
+        max-width: 240px !important;
     }
-    [data-testid="stSidebar"] .block-container {
-        padding-top: 0.35rem !important;
-        padding-bottom: 0.35rem !important;
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 0.15rem !important;
+        padding-bottom: 0.15rem !important;
+    }
+    [data-testid="stSidebar"] .block-container,
+    [data-testid="stSidebarUserContent"] {
+        padding-top: 0.1rem !important;
+        padding-bottom: 0.1rem !important;
+        padding-left: 0.7rem !important;
+        padding-right: 0.7rem !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+        height: 1.6rem !important;
+        min-height: 1.6rem !important;
+        padding: 0.15rem 0.5rem !important;
+        margin-bottom: 0 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+        gap: 0.25rem !important;
     }
     [data-testid="stSidebar"] h3 {
-        font-size: 0.98rem !important;
-        margin-top: 0.1rem !important;
-        margin-bottom: 0.25rem !important;
+        font-size: 0.88rem !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
     [data-testid="stSidebar"] hr {
-        margin: 0.3rem 0 !important;
+        margin: 0.18rem 0 !important;
     }
     [data-testid="stSidebar"] .stAlert {
-        padding: 0.32rem 0.55rem !important;
-        margin-bottom: 0.35rem !important;
+        padding: 0.2rem 0.42rem !important;
+        margin: 0 !important;
+        font-size: 0.78rem !important;
+    }
+    [data-testid="stSidebar"] .stSelectbox label,
+    [data-testid="stSidebar"] .stRadio label {
+        font-size: 0.76rem !important;
+        margin-bottom: 0.05rem !important;
+        min-height: 0 !important;
     }
     [data-testid="stSidebar"] .stRadio > div {
-        gap: 0.35rem !important;
+        gap: 0.2rem !important;
     }
     [data-testid="stSidebar"] .stTextInput {
-        margin-bottom: 0.25rem !important;
+        margin: 0 !important;
+    }
+    [data-testid="stSidebar"] .stTextInput input {
+        padding: 0.26rem 0.45rem !important;
+        font-size: 0.78rem !important;
+    }
+    [data-testid="stSidebar"] button {
+        padding: 0.22rem 0.45rem !important;
+        font-size: 0.78rem !important;
+        min-height: 1.8rem !important;
     }
     .center-banner {
         position: relative;
@@ -794,8 +824,9 @@ st.markdown(f"""
 
 _doubt_typed_sample = " ".join([
     str(st.session_state.get("doubt_question_input", "")),
-    str(st.session_state.get("script_topic_w", "")),
+    str(st.session_state.get("script_topic_input", "")),
     str(st.session_state.get("title_topic_input", "")),
+    str(st.session_state.get("thumb_title_input", "")),
     str(st.session_state.get("hook_script_input", "")),
     str(st.session_state.get("loc_source_input", "")),
     str(st.session_state.get("battle_title_a", "")),
@@ -811,8 +842,22 @@ _doubt_lang_target = resolve_target_language(
     "the same language as the user's question or selected UI language (Telugu if Telugu, otherwise English)"
 )
 
+DOUBT_BANNER_TEXT = {
+    "English": "Ask any question about your content, script, titles, thumbnail, or growth.",
+    "Telugu": "మీ కంటెంట్, స్క్రిప్ట్, టైటిల్స్, థంబ్‌నెయిల్ లేదా గ్రోత్ గురించి ఏ సందేహమైనా అడగండి.",
+    "Hindi": "अपने कंटेंट, स्क्रिप्ट, टाइटल्स, थंबनेल या ग्रोथ के बारे में कोई भी सवाल पूछें।",
+    "Tamil": "உங்கள் உள்ளடக்கம், ஸ்கிரிப்ட், தலைப்புகள், தம்ப்நெயில் அல்லது வளர்ச்சி பற்றி எதையும் கேளுங்கள்.",
+    "Kannada": "ನಿಮ್ಮ ಕಂಟೆಂಟ್, ಸ್ಕ್ರಿಪ್ಟ್, ಶೀರ್ಷಿಕೆಗಳು, ಥಂಬ್‌ನೇಲ್ ಅಥವಾ ಗ್ರೋತ್ ಬಗ್ಗೆ ಯಾವುದೇ ಸಂದೇಹ ಕೇಳಿ.",
+    "Malayalam": "നിങ്ങളുടെ ഉള്ളടക്കം, സ്ക്രിപ്റ്റ്, ടൈറ്റിലുകൾ, തംബ്നെയിൽ അല്ലെങ്കിൽ വളർച്ചയെക്കുറിച്ച് എന്തും ചോദിക്കൂ."
+}
+def get_doubt_banner_sub(lang_label):
+    for k in DOUBT_BANNER_TEXT:
+        if k.lower() in (lang_label or "").lower():
+            return DOUBT_BANNER_TEXT[k]
+    return DOUBT_BANNER_TEXT["English"]
+
 if st.session_state.ask_doubt_open:
-    st.markdown('<div class="doubt-panel-box"><b>💬 Ask Doubt</b> — ఏ సందేహమైనా అడగండి / Ask any question about your content or growth.</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="doubt-panel-box"><b>💬 Ask Doubt</b> — {get_doubt_banner_sub(_ui_desc_lang)}</div>', unsafe_allow_html=True)
     dq_c1, dq_c2, dq_c3 = st.columns([3.6, 1.2, 0.9])
     with dq_c1:
         doubt_q = st.text_input(
@@ -1305,8 +1350,9 @@ for _col, (_tid, _tlabel) in zip(_r2_cols, _ROW2_TABS):
             st.rerun()
 
 _typed_sample = " ".join([
-    str(st.session_state.get("script_topic_w", "")),
+    str(st.session_state.get("script_topic_input", "")),
     str(st.session_state.get("title_topic_input", "")),
+    str(st.session_state.get("thumb_title_input", "")),
     str(st.session_state.get("hook_script_input", "")),
     str(st.session_state.get("loc_source_input", "")),
     str(st.session_state.get("battle_title_a", "")),
@@ -1319,7 +1365,7 @@ if st.session_state.active_tool_tab == "yt":
     st.markdown(f'<div class="tab-intro-box">{get_tab_description("yt", _ui_desc_lang)}</div>', unsafe_allow_html=True)
     yc1, yc2, yc3 = st.columns([3.4, 1.8, 1.8])
     with yc1:
-        yt_url = st.text_input("YouTube URL", placeholder="Paste YouTube Video or Shorts Link...", label_visibility="collapsed")
+        yt_url = st.text_input("YouTube URL", placeholder="Paste YouTube Video or Shorts Link...", key="yt_url_input", label_visibility="collapsed")
     with yc2:
         run_yt = st.button(ui["gen_yt"], key="btn_yt", type="primary", use_container_width=True)
     with yc3:
@@ -1606,6 +1652,7 @@ elif st.session_state.active_tool_tab == "script":
         script_topic = st.text_input(
             "Script Topic",
             placeholder="Enter Video Topic (e.g., How to grow on YouTube in 2026)...",
+            key="script_topic_input",
             label_visibility="collapsed"
         )
     with sc2:
@@ -1721,7 +1768,7 @@ elif st.session_state.active_tool_tab == "title":
     with tlc1:
         title_topic = st.text_input(
             "Title Topic",
-            placeholder="Enter Video Topic (e.g., కుక్క కరిస్తే ఏం చేయాలి / How to grow on YouTube)...",
+            placeholder="Enter Video Topic (e.g., How to grow on YouTube in 2026)...",
             key="title_topic_input",
             label_visibility="collapsed"
         )
@@ -1856,7 +1903,8 @@ elif st.session_state.active_tool_tab == "thumb":
     with tc_col2:
         thumb_title = st.text_input(
             "Video Title (Optional)",
-            placeholder="Enter Video Title to check Title + Thumbnail synergy..."
+            placeholder="Enter Video Title to check Title + Thumbnail synergy...",
+            key="thumb_title_input"
         )
         thumb_link = st.text_input(
             "Reference YouTube Link (Optional)",
@@ -1880,7 +1928,7 @@ elif st.session_state.active_tool_tab == "thumb":
 
     if run_thumb:
         if thumb_file is None:
-            st.warning("⚠️ దయచేసి ముందుగా Thumbnail ఇమేజ్ అప్‌లోడ్ చేయండి. / Please upload a thumbnail image first.")
+            st.warning("⚠️ Please upload a thumbnail image first.")
         elif can_generate_report():
             thumb_status_slot.markdown(f'<div class="loading-pill">{ui["generating"]}</div>', unsafe_allow_html=True)
             link_lang, link_title = language_from_link(thumb_link)
