@@ -1108,6 +1108,9 @@ _doubt_lang_target = resolve_target_language(
 send_doubt = False
 doubt_q = ""
 
+if st.session_state.pop("clear_doubt_input_flag", False):
+    st.session_state["doubt_question_input"] = ""
+
 if not st.session_state.ask_doubt_open:
     _db_col1, _db_col2 = st.columns([6.5, 1.5])
     with _db_col2:
@@ -1136,7 +1139,7 @@ else:
         if st.button("✖ Close Doubt", key="btn_close_ask_doubt", use_container_width=True):
             st.session_state.ask_doubt_open = False
             st.session_state.doubt_history = []
-            st.session_state["doubt_question_input"] = ""
+            st.session_state["clear_doubt_input_flag"] = True
             st.rerun()
 
     if send_doubt and doubt_q.strip():
