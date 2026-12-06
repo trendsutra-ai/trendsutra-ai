@@ -1070,6 +1070,30 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+import streamlit.components.v1 as _components
+_components.html(
+    """
+    <script>
+    (function() {
+        if (window.__tsAutoOpenedSidebar) return;
+        window.__tsAutoOpenedSidebar = true;
+        function tryOpenSidebar() {
+            const doc = window.parent ? window.parent.document : document;
+            const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+            const expandBtn = doc.querySelector('[data-testid="stSidebarCollapsedControl"] button') || doc.querySelector('[data-testid="stSidebarCollapsedControl"]');
+            const isExpanded = sidebar && sidebar.getAttribute('aria-expanded') === 'true';
+            if (!isExpanded && expandBtn) {
+                expandBtn.click();
+            }
+        }
+        setTimeout(tryOpenSidebar, 80);
+        setTimeout(tryOpenSidebar, 300);
+    })();
+    </script>
+    """,
+    height=0
+)
+
 _doubt_lang_target = resolve_target_language(
     report_lang,
     "",
