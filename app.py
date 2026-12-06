@@ -443,7 +443,9 @@ st.markdown("""
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
     section[data-testid="stSidebar"] { min-width: 285px !important; max-width: 320px !important; }
 
-    .block-container { padding-top: 0.65rem !important; padding-bottom: 0.75rem !important; max-width: 1220px !important; margin: 0 auto !important; }
+    section[data-testid="stMain"] { width: 100% !important; min-width: 0 !important; flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+    section[data-testid="stMain"] > div[data-testid="stMainBlockContainer"],
+    .block-container { width: 100% !important; max-width: 1220px !important; padding-top: 0.65rem !important; padding-bottom: 0.75rem !important; margin-left: auto !important; margin-right: auto !important; }
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.1rem !important; min-height: 2.1rem !important; padding: 0.25rem 0.6rem 0 0.6rem !important; }
     section[data-testid="stSidebar"] .block-container { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
@@ -688,13 +690,6 @@ def verify_payment_id(pid, plan="1m"):
     return "ERROR"
 
 # --- 8. HOME RESET, ASK DOUBT & AUTO-RETURN FROM RAZORPAY ---
-if st.query_params.get("ask_doubt", "") == "1":
-    st.session_state.ask_doubt_open = not st.session_state.ask_doubt_open
-    try:
-        del st.query_params["ask_doubt"]
-    except Exception:
-        st.query_params.clear()
-
 if st.query_params.get("home", "") == "1":
     for r_key in ["yt_report", "yt_vid_id", "ig_report", "tt_report", "script_report", "thumb_report", "title_report", "hook_report", "loc_report", "battle_report", "gap_report"]:
         st.session_state[r_key] = ""
@@ -1018,7 +1013,6 @@ def get_active_report_context():
 st.markdown(f"""
 <div class="center-banner">
     <a class="home-btn" href="?home=1" target="_self">🏠 Home</a>
-    <a class="doubt-top-btn" href="?ask_doubt=1" target="_self">💬 Ask Doubt</a>
     <div class="banner-title-row">
         {logo_html}
         <h1>TrendSutra AI <span style="font-size:0.9rem; font-weight:700; color:#38bdf8; vertical-align:middle;">• powered by aiengtel.com</span></h1>
@@ -1027,6 +1021,12 @@ st.markdown(f"""
     <span class="india-badge">🇮🇳 1 AI • 1 India — Supports All 22 Indian Official Languages + Bhojpuri</span>
 </div>
 """, unsafe_allow_html=True)
+
+_db_col1, _db_col2 = st.columns([6.5, 1.5])
+with _db_col2:
+    if st.button("💬 Ask Doubt", key="btn_toggle_ask_doubt", use_container_width=True):
+        st.session_state.ask_doubt_open = not st.session_state.ask_doubt_open
+        st.rerun()
 
 _doubt_lang_target = resolve_target_language(
     report_lang,
