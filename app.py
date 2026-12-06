@@ -1022,12 +1022,6 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-_db_col1, _db_col2 = st.columns([6.5, 1.5])
-with _db_col2:
-    if st.button("💬 Ask Doubt", key="btn_toggle_ask_doubt", use_container_width=True):
-        st.session_state.ask_doubt_open = not st.session_state.ask_doubt_open
-        st.rerun()
-
 _doubt_lang_target = resolve_target_language(
     report_lang,
     "",
@@ -1036,30 +1030,39 @@ _doubt_lang_target = resolve_target_language(
     "the same language as the user's question or selected UI language (Telugu if Telugu, otherwise English)"
 )
 
-if st.session_state.ask_doubt_open:
-    st.markdown('<div class="doubt-panel-box"><b>💬 Ask Doubt</b> — Ask any question about your content, script, titles, thumbnail, or growth.</div>', unsafe_allow_html=True)
-    dq_r1_1, dq_r1_2 = st.columns([4.8, 1.2])
-    with dq_r1_1:
+send_doubt = False
+doubt_q = ""
+
+if not st.session_state.ask_doubt_open:
+    _db_col1, _db_col2 = st.columns([6.5, 1.5])
+    with _db_col2:
+        if st.button("💬 Ask Doubt", key="btn_toggle_ask_doubt", use_container_width=True):
+            st.session_state.ask_doubt_open = True
+            st.rerun()
+else:
+    # Line 1: 💬 Ask Doubt — Ask any question about your content, script, titles, thumbnail, or growth.   |   💬 Ask Doubt (close/toggle)
+    dl1_left, dl1_right = st.columns([6.5, 1.5])
+    with dl1_left:
+        st.markdown(
+            '<div class="doubt-panel-box" style="margin-bottom:4px;"><b>💬 Ask Doubt</b> — Ask any question about your content, script, titles, thumbnail, or growth.</div>',
+            unsafe_allow_html=True
+        )
+    with dl1_right:
+        if st.button("💬 Ask Doubt", key="btn_toggle_ask_doubt_open", use_container_width=True):
+            st.session_state.ask_doubt_open = False
+            st.rerun()
+
+    # Line 2: Type any doubt about your content, script, titles, thumbnail, or growth...   |   Enter Doubt
+    dl2_left, dl2_right = st.columns([6.5, 1.5])
+    with dl2_left:
         doubt_q = st.text_input(
             "Ask Doubt Input",
             placeholder="Type any doubt about your content, script, titles, thumbnail, or growth...",
             key="doubt_question_input",
             label_visibility="collapsed"
         )
-    with dq_r1_2:
-        send_doubt = st.button("Ask Doubt 💬", key="btn_ask_doubt_send", type="primary", use_container_width=True)
-
-    dq_r2_1, dq_r2_2, dq_r2_3 = st.columns([1.8, 3.0, 1.2])
-    with dq_r2_1:
-        if st.button("💡 Script & growth etc.", key="btn_doubt_chip_sg", use_container_width=True):
-            st.session_state.doubt_question_input = "How can I improve my script hook, titles, thumbnail CTR, and channel growth?"
-            st.rerun()
-    with dq_r2_2:
-        st.caption("Ask Doubt • Script, titles, thumbnail, growth & more")
-    with dq_r2_3:
-        if st.button("✖ Close", key="btn_ask_doubt_close", use_container_width=True):
-            st.session_state.ask_doubt_open = False
-            st.rerun()
+    with dl2_right:
+        send_doubt = st.button("Enter Doubt", key="btn_ask_doubt_send", type="primary", use_container_width=True)
 
     if send_doubt and doubt_q.strip():
         if not st.session_state.pro_unlocked and free_left <= 0:
