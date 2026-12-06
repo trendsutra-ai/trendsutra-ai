@@ -443,26 +443,34 @@ st.markdown("""
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
     section[data-testid="stSidebar"] { min-width: 285px !important; max-width: 320px !important; }
 
+    [data-testid="stAppViewContainer"] {
+        display: flex !important;
+        flex-direction: row !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+    }
     section[data-testid="stMain"] {
+        flex: 1 1 0% !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
-        flex: 1 1 auto !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
-        justify-content: flex-start !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
     section[data-testid="stMain"] > div[data-testid="stMainBlockContainer"],
-    .block-container {
+    div[data-testid="stMainBlockContainer"].block-container {
         width: 100% !important;
-        max-width: 1260px !important;
+        max-width: 1180px !important;
         padding-top: 0.65rem !important;
         padding-bottom: 0.75rem !important;
         padding-left: 1.5rem !important;
         padding-right: 1.5rem !important;
-        margin: 0 auto !important;
-        align-self: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.1rem !important; min-height: 2.1rem !important; padding: 0.25rem 0.6rem 0 0.6rem !important; }
     section[data-testid="stSidebar"] .block-container { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
@@ -1058,20 +1066,14 @@ if not st.session_state.ask_doubt_open:
             st.session_state.ask_doubt_open = True
             st.rerun()
 else:
-    # Line 1: 💬 Ask Doubt — Ask any question about your content, script, titles, thumbnail, or growth.   |   💬 Ask Doubt (close/toggle)
-    dl1_left, dl1_right = st.columns([6.5, 1.5])
-    with dl1_left:
-        st.markdown(
-            '<div class="doubt-panel-box" style="margin-bottom:4px;"><b>💬 Ask Doubt</b> — Ask any question about your content, script, titles, thumbnail, or growth.</div>',
-            unsafe_allow_html=True
-        )
-    with dl1_right:
-        if st.button("💬 Ask Doubt", key="btn_toggle_ask_doubt_open", use_container_width=True):
-            st.session_state.ask_doubt_open = False
-            st.rerun()
+    # Line 1: 💬 Ask Doubt — Ask any question about your content, script, titles, thumbnail, or growth.
+    st.markdown(
+        '<div class="doubt-panel-box" style="margin-bottom:4px;"><b>💬 Ask Doubt</b> — Ask any question about your content, script, titles, thumbnail, or growth.</div>',
+        unsafe_allow_html=True
+    )
 
-    # Line 2: Type any doubt about your content, script, titles, thumbnail, or growth...   |   Enter Doubt
-    dl2_left, dl2_right = st.columns([6.5, 1.5])
+    # Line 2: Input | Enter Doubt | Close Doubt (2nd line lone close button)
+    dl2_left, dl2_mid, dl2_right = st.columns([5.2, 1.4, 1.4])
     with dl2_left:
         doubt_q = st.text_input(
             "Ask Doubt Input",
@@ -1079,8 +1081,12 @@ else:
             key="doubt_question_input",
             label_visibility="collapsed"
         )
-    with dl2_right:
+    with dl2_mid:
         send_doubt = st.button("Enter Doubt", key="btn_ask_doubt_send", type="primary", use_container_width=True)
+    with dl2_right:
+        if st.button("✖ Close Doubt", key="btn_close_ask_doubt", use_container_width=True):
+            st.session_state.ask_doubt_open = False
+            st.rerun()
 
     if send_doubt and doubt_q.strip():
         if not st.session_state.pro_unlocked and free_left <= 0:
