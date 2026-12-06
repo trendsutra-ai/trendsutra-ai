@@ -441,6 +441,7 @@ st.markdown("""
     header[data-testid="stHeader"] { background: transparent !important; pointer-events: none !important; }
     header[data-testid="stHeader"] * { pointer-events: auto !important; }
     [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; z-index: 99999 !important; }
+    section[data-testid="stSidebar"] { min-width: 285px !important; max-width: 320px !important; }
 
     .block-container { padding-top: 0.65rem !important; padding-bottom: 0.75rem !important; max-width: 1220px !important; margin: 0 auto !important; }
     section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { height: 2.1rem !important; min-height: 2.1rem !important; padding: 0.25rem 0.6rem 0 0.6rem !important; }
