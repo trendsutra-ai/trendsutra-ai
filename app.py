@@ -169,21 +169,67 @@ def get_ui(lang_label):
 # --- 4. CLEAN ZERO-SCROLL CSS ---
 st.markdown("""
 <style>
-    .block-container { padding-top: 1.8rem !important; padding-bottom: 1rem !important; max-width: 1180px; }
-    header[data-testid="stHeader"] { background: transparent !important; height: 2.2rem !important; }
-    div[data-testid="stToolbar"] { top: 0.2rem !important; }
-    [data-testid="stSidebar"] { min-width: 255px !important; max-width: 255px !important; }
-    [data-testid="stSidebar"] .block-container { padding-top: 0.7rem !important; }
-    [data-testid="stSidebar"] hr { margin: 0.45rem 0 !important; }
+    .block-container {
+        padding-top: 0.9rem !important;
+        padding-bottom: 0.8rem !important;
+        padding-left: 1.8rem !important;
+        padding-right: 1.8rem !important;
+        max-width: 100% !important;
+    }
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+        height: 2.2rem !important;
+    }
+    div[data-testid="stToolbar"],
+    [data-testid="stToolbarActions"],
+    [data-testid="stDecoration"],
+    #MainMenu,
+    footer,
+    .stDeployButton,
+    button[kind="header"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    [data-testid="collapsedControl"],
+    button[data-testid="stExpandSidebarButton"] {
+        display: flex !important;
+        visibility: visible !important;
+    }
+    [data-testid="stSidebar"] {
+        min-width: 245px !important;
+        max-width: 245px !important;
+    }
+    [data-testid="stSidebar"] .block-container {
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+    }
+    [data-testid="stSidebar"] h3 {
+        font-size: 0.98rem !important;
+        margin-top: 0.1rem !important;
+        margin-bottom: 0.25rem !important;
+    }
+    [data-testid="stSidebar"] hr {
+        margin: 0.3rem 0 !important;
+    }
+    [data-testid="stSidebar"] .stAlert {
+        padding: 0.32rem 0.55rem !important;
+        margin-bottom: 0.35rem !important;
+    }
+    [data-testid="stSidebar"] .stRadio > div {
+        gap: 0.35rem !important;
+    }
+    [data-testid="stSidebar"] .stTextInput {
+        margin-bottom: 0.25rem !important;
+    }
     .center-banner {
         position: relative;
         background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        border: 1px solid #334155;
-        border-radius: 14px;
+        border: 2px solid #38bdf8;
+        border-radius: 16px;
         padding: 14px 18px;
         text-align: center;
         margin-bottom: 10px;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.22), 0 4px 14px rgba(0,0,0,0.22);
     }
     .home-btn {
         position: absolute;
