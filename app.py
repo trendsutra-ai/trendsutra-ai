@@ -1,10 +1,17 @@
-import streamlit as st
-st.set_page_config(page_title="TrendSutra AI - Creator Growth Tools")
-# Google Search Console Verification Tag
-st.markdown(
-    '<meta name="google-site-verification" content="ghP3a5aEn7crVJZzy54aZFocJ1gmNvKrjqVJ_OB347c" />',
-    unsafe_allow_html=True,
-)
+import streamlit.components.v1 as components
+
+# Google Analytics / Tag Manager Tracking Code
+GA_CODE = """
+<script async src="https://googletagmanager.com"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'GTM-PPF6MV74');
+</script>
+"""
+components.html(GA_CODE, height=0, width=0)
+
 
 import streamlit as st
 from google import genai
