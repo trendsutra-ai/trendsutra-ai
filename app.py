@@ -1,13 +1,12 @@
 import streamlit.components.v1 as components
 
-# Google Analytics / Tag Manager Tracking Code
 GA_CODE = """
 <script async src="https://googletagmanager.com"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'GTM-PPF6MV74');
+  gtag('config', 'G-VQSBVS3CP2');
 </script>
 """
 components.html(GA_CODE, height=0, width=0)
