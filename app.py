@@ -1,19 +1,22 @@
-import streamlit.components.v1 as components
+import os
+import streamlit as st
 
-GA_ID = "G-VQSBVS3CP2"
-GA_URL = "https://googletagmanager.com" + "/gtag/js?id=" + GA_ID
+# Simple Built-in Visitor Counter
+COUNT_FILE = "visitor_count.txt"
+if "counted" not in st.session_state:
+    st.session_state.counted = True
+    count = 0
+    if os.path.exists(COUNT_FILE):
+        with open(COUNT_FILE, "r") as f:
+            count = int(f.read().strip() or 0)
+    count += 1
+    with open(COUNT_FILE, "w") as f:
+        f.write(str(count))
+else:
+    with open(COUNT_FILE, "r") as f:
+        count = int(f.read().strip() or 0)
 
-GA_CODE = f"""
-<script async src="{GA_URL}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){{dataLayer.push(arguments);}}
-  gtag('js', new Date());
-  gtag('config', '{GA_ID}');
-</script>
-"""
-components.html(GA_CODE, height=0, width=0)
-
+st.sidebar.info(f"👀 Total Visitors: {count}")
 
 import streamlit as st
 from google import genai
