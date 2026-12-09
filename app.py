@@ -1,4 +1,14 @@
 import streamlit as st
+
+st.set_page_config(page_title="TrendSutra AI - Creator Growth Tools")
+
+# Google Search Console Verification Tag
+st.markdown(
+    '<meta name="google-site-verification" content="ghP3a5aEn7crVJZzy54aZFocJ1gmNvKrjqVJ_OB347c" />',
+    unsafe_allow_html=True,
+)
+
+import streamlit as st
 from google import genai
 from google.genai import types
 from googleapiclient.discovery import build
