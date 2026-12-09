@@ -1,23 +1,3 @@
-import requests
-import streamlit as st
-
-# --- Google Sheets Visitor Tracker (Admin Only View) ---
-SHEET_URL = "మీ_GOOGLE_APPS_SCRIPT_URL_ఇక్కడ_పేస్ట్_చేయండి"
-
-if "counted" not in st.session_state:
-    st.session_state.counted = True
-    try:
-        res = requests.get(f"{SHEET_URL}?add=1", timeout=5)
-        st.session_state.total_visitors = res.text.strip()
-    except Exception:
-        st.session_state.total_visitors = "N/A"
-
-# సాధారణ యూజర్లకు ఇది కనిపించదు; కేవలం ?admin=1 తో ఓపెన్ చేస్తే మీకు మాత్రమే కనిపిస్తుంది
-if st.query_params.get("admin") == "1":
-    st.sidebar.success(
-        f"👀 Total Visitors: {st.session_state.get('total_visitors', '0')}"
-    )
-
 import streamlit as st
 from google import genai
 from google.genai import types
