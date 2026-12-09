@@ -1,22 +1,22 @@
-import os
+import requests
 import streamlit as st
 
-# Simple Built-in Visitor Counter
-COUNT_FILE = "visitor_count.txt"
+# --- Google Sheets Visitor Tracker (Admin Only View) ---
+SHEET_URL = "మీ_GOOGLE_APPS_SCRIPT_URL_ఇక్కడ_పేస్ట్_చేయండి"
+
 if "counted" not in st.session_state:
     st.session_state.counted = True
-    count = 0
-    if os.path.exists(COUNT_FILE):
-        with open(COUNT_FILE, "r") as f:
-            count = int(f.read().strip() or 0)
-    count += 1
-    with open(COUNT_FILE, "w") as f:
-        f.write(str(count))
-else:
-    with open(COUNT_FILE, "r") as f:
-        count = int(f.read().strip() or 0)
+    try:
+        res = requests.get(f"{SHEET_URL}?add=1", timeout=5)
+        st.session_state.total_visitors = res.text.strip()
+    except Exception:
+        st.session_state.total_visitors = "N/A"
 
-st.sidebar.info(f"👀 Total Visitors: {count}")
+# సాధారణ యూజర్లకు ఇది కనిపించదు; కేవలం ?admin=1 తో ఓపెన్ చేస్తే మీకు మాత్రమే కనిపిస్తుంది
+if st.query_params.get("admin") == "1":
+    st.sidebar.success(
+        f"👀 Total Visitors: {st.session_state.get('total_visitors', '0')}"
+    )
 
 import streamlit as st
 from google import genai
