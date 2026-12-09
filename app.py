@@ -1,12 +1,15 @@
 import streamlit.components.v1 as components
 
-GA_CODE = """
-<script async src="https://googletagmanager.com"></script>
+GA_ID = "G-VQSBVS3CP2"
+GA_URL = "https://googletagmanager.com" + "/gtag/js?id=" + GA_ID
+
+GA_CODE = f"""
+<script async src="{GA_URL}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
-  gtag('config', 'G-VQSBVS3CP2');
+  gtag('config', '{GA_ID}');
 </script>
 """
 components.html(GA_CODE, height=0, width=0)
