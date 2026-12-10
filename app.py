@@ -30,19 +30,24 @@ SHEET_API = str(st.secrets.get("GOOGLE_SHEET_API", "")).strip()
 OWNER_CODE = str(st.secrets.get("OWNER_SECRET_CODE", "")).strip()
 SENDER_EMAIL = str(st.secrets.get("SENDER_EMAIL", "")).strip()
 SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" ", "")
-# --- VISITOR COUNTER (Admin Only View) ---
+# --- VISITOR COUNTER (Admin Excluded) ---
+is_admin = st.query_params.get("admin") == "1"
+
 if "counted" not in st.session_state and SHEET_API:
     st.session_state.counted = True
     try:
-        res = requests.get(f"{SHEET_API}?visit=1", timeout=5)
+        # అడ్మిన్ అయితే visit=0 (కౌంట్ పెరగదు), సాధారణ యూజర్ అయితే visit=1 (+1 అవుతుంది)
+        param = "visit=0" if is_admin else "visit=1"
+        res = requests.get(f"{SHEET_API}?{param}", timeout=5)
         st.session_state.total_visitors = res.text.strip()
     except Exception:
         st.session_state.total_visitors = "N/A"
 
-if st.query_params.get("admin") == "1":
+if is_admin:
     st.sidebar.success(
         f"👀 Total Visitors: {st.session_state.get('total_visitors', '0')}"
     )
+
 
 RAZORPAY_1M = "https://rzp.io/rzp/yop8jYS"
 RAZORPAY_12M = "https://rzp.io/rzp/sjonGmqw"
