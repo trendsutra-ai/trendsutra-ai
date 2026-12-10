@@ -34,7 +34,7 @@ SENDER_PASS = str(st.secrets.get("SENDER_APP_PASSWORD", "")).strip().replace(" "
 if "counted" not in st.session_state and SHEET_API:
     st.session_state.counted = True
     try:
-        res = requests.get(f"{SHEET_API}?action=visit", timeout=5)
+        res = requests.get(f"{SHEET_API}?visit=1", timeout=5)
         st.session_state.total_visitors = res.text.strip()
     except Exception:
         st.session_state.total_visitors = "N/A"
